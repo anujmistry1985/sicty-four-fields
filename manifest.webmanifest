@@ -1,0 +1,14 @@
+{
+ "name": "Sixty-Four Fields",
+ "short_name": "64 Fields",
+ "description": "Chess as a war, seen by the eagle above it.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#8f8469",
+ "theme_color": "#8f8469",
+ "icons": [
+  { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+  { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+ ]
+}

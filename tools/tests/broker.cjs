@@ -1,0 +1,6 @@
+// tiny MQTT-over-websocket relay for tests: retained messages, wildcard '+' at the end
+const {WebSocketServer}=require('ws');const port=+process.argv[2];const kept=new Map(),C=new Set();
+const pk=(h,b)=>{const l=[];let n=b.length;do{let d=n%128;n>>=7;l.push(n?d|128:d)}while(n);return Buffer.concat([Buffer.from([h,...l]),b])};
+new WebSocketServer({port,handleProtocols:()=> 'mqtt'}).on('connection',w=>{const c={w,s:[]};C.add(c);let buf=Buffer.alloc(0);w.on('close',()=>C.delete(c));w.on('message',m=>{buf=Buffer.concat([buf,m]);for(;;){let n=0,i=1,k=1;if(buf.length<2)return;for(;;){n+=(buf[i]&127)*k;k*=128;if(!(buf[i++]&128))break}if(buf.length<i+n)return;const h=buf[0],p=buf.subarray(i,i+n);buf=buf.subarray(i+n);const t=h>>4;
+ if(t===1)w.send(Buffer.from([0x20,2,0,0]));else if(t===8){const l=p.readUInt16BE(2),f=p.subarray(4,4+l).toString().replace('/+','/');c.s.push(f);w.send(Buffer.from([0x90,3,p[0],p[1],0]));for(const[k,v]of kept)if(k.startsWith(f))w.send(pk(0x31,Buffer.concat([Buffer.from([k.length>>8,k.length&255]),Buffer.from(k),v])))}
+ else if(t===3){const l=p.readUInt16BE(0),k=p.subarray(2,2+l).toString(),v=Buffer.from(p.subarray(2+l));if(h&1)kept.set(k,v);for(const d of C)if(d.s.some(f=>k.startsWith(f)))d.w.send(pk(0x30,p))}else if(t===12)w.send(Buffer.from([0xd0,0]))}})});console.log('up',port);
