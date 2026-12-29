@@ -82,11 +82,82 @@ def tick():return bp(nz(.035),1800,6000)*ex(.035,.005)
 def pick():return mix(.13,(0,step(.8),1),(.03,modes(.09,[2300,3400,5100],[.02,.015,.01],[.5,.4,.3]),.5))
 def volley():
     return mix(.95,*[(t,musket(),R.uniform(.45,.9)) for t in np.sort(np.r_[0,R.uniform(.02,.33,5)])])
-S=dict(pick=pick(),tick=tick(),boots=boots(),gallop=hoofs(),wheels=wheels(),cloth=cloth(),wings=wings(),land=drop(),drum=drum(),deep=deep(),clash=clash(),sword=sword(),musket=musket(),musket2=musket(1.3),volley=volley(),cannon=cannon(),blast=blast(),splinter=splinter(),thud=thud(),flame=flame(),roar=roar(),shout=shout(),horn=horn(),alarm=horn(((0,.13,294),(.19,.26,392))),fall=horn(((0,.20,262),(.24,.34,196))),win=horn(((0,.14,262),(.17,.14,330),(.34,.50,392))))
-# level by what a small speaker actually plays: 350 Hz and up
-lev=dict(pick=.5,tick=.32,cloth=.6,land=.7,boots=.75,gallop=.85,wheels=.8,wings=.7,drum=.8,horn=.75,alarm=.95,fall=.7,win=.9,shout=.8,flame=.75,thud=.8,cannon=1.15,blast=1.05,volley=1.05,musket=1,musket2=1,clash=1,sword=.9,splinter=.9,roar=.95,deep=.85)
+# ---- the tabletop set: wood, felt, brass and a plucked chime. Nothing louder than a piece being set down firmly.
+def block(f,d=.22,t=1,w=1):  # a wooden base meeting a wooden board
+    return modes(d,np.array([1,1.71,2.65,3.9])*f,np.array([.040,.022,.013,.008])*t,[1,.62,.34,.18])*np.clip(T(d)/.0008,0,1)+bp(nz(d),700,3200)*ex(d,.0035)*.9*w+drive(np.sin(6.28*np.cumsum(f*.42*(1+.5*np.exp(-T(d)/.008)))/SR)*ex(d,.035),1.6)*.55
+def soft(x,f=3400):return lp(x,f)
+def room(x,w=.10):  # a small panelled room
+    n=int(.30*SR);ir=np.zeros(n);ir[0]=1
+    for t,g in((.007,.30),(.013,.22),(.021,.17),(.034,.11)):ir[int(t*SR)]+=g*w*4
+    ir[1:]+=lp(R.normal(0,1,n-1),2600)*np.exp(-np.arange(n-1)/SR/.06)*w*.05;return fftconvolve(x,ir)[:len(x)+n//2]
+def place():return room(soft(block(395)))
+def tock():return room(soft(mix(.30,(0,block(520,.2),1),(.012,block(690,.15),.6)),4200))
+def topple_():return room(soft(mix(.62,(0,block(560,.16),.55),(.15,block(450,.2),1),(.235,block(610,.15),.55),(.30,block(560,.12),.34),(.345,block(640,.1),.2)),3800))
+def felt():d=.20;q=T(d);return soft(bp(nz(d),300,1500)*np.sin(np.pi*np.clip(q/d,0,1))**2,1800)
+def lift():return room(mix(.24,(0,felt(),.7),(.02,block(720,.1),.30)),.05)
+def trot():
+    L=[]
+    for g in range(2):
+        for k,o in enumerate((0,.085,.150)):L.append((g*.235+o,soft(block(R.uniform(600,680)*(1.18 if k==2 else 1),.12,.8,.4),3000),[.55,.6,1][k]))
+    return room(mix(.55,*L))
+def roll():
+    d=.55;q=T(d);e=np.clip(q/.06,0,1)*np.clip((d-q)/.12,0,1);x=bp(nz(d),160,1100)*(.7+.3*np.sin(6.28*9*q))*e;return room(mix(d,(0,soft(x,1600),.9),*[(t,soft(block(330+30*k,.14,.8,.3),1800),.30) for k,t in enumerate((.06,.20,.34,.46))]),.06)
+def sail():d=.42;q=T(d);return soft(bp(nz(d),260,1500)*np.sin(np.pi*np.clip(q/d,0,1))**1.8*(.8+.2*np.sin(6.28*11*q)),2200)
+def beat():
+    L=[]
+    for t in(0,.21):d=.22;q=T(d);L.append((t,soft(bp(nz(d),180,900)*np.sin(np.pi*q/d)**2,1500),1))
+    return room(mix(.46,*L),.05)
+def breath():d=.55;q=T(d);e=np.clip(q/.10,0,1)*np.exp(-np.clip(q-.16,0,9)/.14);return soft(bp(nz(d),240,1700)*e*(1+.5*lp(nz(d),18)*6),2400)
+def pluck(f,d=1.0,g=1):q=T(d);return (np.sin(6.2832*f*q)*np.exp(-q/.30)+.32*np.sin(6.2832*f*2.0*q)*np.exp(-q/.16)+.13*np.sin(6.2832*f*5.4*q)*np.exp(-q/.035)+.10*np.sin(6.2832*f*3.0*q)*np.exp(-q/.09))*np.clip(q/.002,0,1)*g+bp(nz(d),900,3000)*ex(d,.003)*.12
+def notes(*L):return room(mix(max(t for t,_,_ in L)+1.0,*[(t,pluck(f),g) for t,f,g in L]),.16)
+def brass():return room(modes(.75,[1046,1571,2213,2890,3702],[.16,.12,.08,.05,.03],[1,.55,.4,.22,.12])*np.clip(T(.75)/.001,0,1)+bp(nz(.75),1500,5000)*ex(.75,.006)*.35,.12)
+def tom():d=.5;q=T(d);return room(drive(np.sin(6.28*np.cumsum(128+70*np.exp(-q/.03))/SR)*ex(d,.10,.002)+.4*np.sin(6.28*262*q)*ex(d,.05),1.8)+soft(bp(nz(d),300,1500)*ex(d,.012),1800)*.4,.12)
+def toms():t=tom();return mix(.85,(0,t,.55),(.17,t,.7),(.34,t,1))
+def hearth():  # eight seconds of a quiet fire, joined end to end
+    d=8.;x=lp(nz(d),420)*.10*(1+.35*lp(nz(d),.9)*30);
+    for _ in range(46):
+        t=R.uniform(0,d-.1);x=mix(d,(0,x,1),(t,bp(nz(.05),R.uniform(500,1100),R.uniform(1800,4200))*ex(.05,R.uniform(.002,.009)),R.lognormal(-1.6,.7)))
+    n=int(.4*SR);r=np.linspace(0,1,n);x[:n]=x[:n]*r+x[-n:]*(1-r);return x[:-n]
+# ---- the living diorama: grass underfoot, light armour, breath, water and birds. Nothing cracks or bangs.
+def field(x,w=.10):  # out of doors, close by
+    n=int(.25*SR);ir=np.zeros(n);ir[0]=1
+    for t,g in((.024,.16),(.049,.10),(.083,.06)):ir[int(t*SR)]+=g*w*6
+    ir[1:]+=lp(R.normal(0,1,n-1),2200)*np.exp(-np.arange(n-1)/SR/.05)*w*.03;return fftconvolve(x,ir)[:len(x)+n//2]
+def foot():
+    d=.13;q=T(d);g=bp(nz(d),500,3200)*np.sin(np.pi*np.clip(q/.075,0,1))**2*.55;t=np.sin(6.28*np.cumsum(150+90*np.exp(-q/.01))/SR)*ex(d,.022,.003)*.9;k=modes(d,[3100,4300],[.012,.008],[.10,.07]);return field(soft(g+t+k,4200),.05)
+def stomp():
+    d=.34;q=T(d);return field(soft(drive(np.sin(6.28*np.cumsum(88+90*np.exp(-q/.02))/SR)*ex(d,.075,.004),2.2)*.9+np.sin(6.28*210*q)*ex(d,.04,.004)*.4+bp(nz(d),250,1500)*ex(d,.045,.006)*.7,2400),.08)
+def gallop():
+    L=[]
+    for g in range(3):
+        for k,o in enumerate((0,.075,.140)):
+            d=.14;q=T(d);x=np.sin(6.28*np.cumsum(170+120*np.exp(-q/.008))/SR)*ex(d,.024,.002)+bp(nz(d),400,2200)*ex(d,.020,.003)*.6+modes(d,[620],[.012],[.3]);L.append((g*.235+o+abs(R.normal(0,.004)),soft(x,3000),[.6,.65,1][k]*(1-.12*g)))
+    return field(mix(.80,*L),.07)
+def clash_():
+    r=lambda f,g:modes(.40,f*np.array([1,1.42,1.95,2.71,3.3]),[.085,.065,.05,.03,.02],np.array([1,.7,.6,.4,.25])*g)*np.clip(T(.40)/.0015,0,1)
+    return field(soft(mix(.50,(0,r(1480,.5),1),(.012,r(1910,.4),.7),(.0,bp(nz(.06),900,4200)*ex(.06,.007),.7),(0,np.sin(6.28*np.cumsum(140+140*np.exp(-T(.16)/.015))/SR)*ex(.16,.035),.9)),5200),.10)
+def gone():  # lights going up
+    L=[(0,bp(nz(.7),1500,5200)*np.sin(np.pi*np.clip(T(.7)/.7,0,1))**2*.10,1)]
+    for k,f in enumerate((1175,1397,1568,1865,2093,2349)):L.append((.03+k*.052,modes(.6,[f,f*2.01],[.13,.05],[1,.3])*np.clip(T(.6)/.004,0,1),.5-.05*k))
+    return field(mix(.95,*L),.14)
+def fallen():
+    d=.36;return field(mix(d,(0,soft(bp(nz(.2),350,1800)*np.sin(np.pi*T(.2)/.2)**2,2400),.6),(.13,thud()[:int(.22*SR)],.7),(.16,modes(.12,[2300,3150],[.02,.015],[.2,.14]),1)),.08)
+def ready():  # it steps up
+    return field(mix(.30,(0,soft(bp(nz(.16),700,3600)*np.sin(np.pi*T(.16)/.16)**2,4200),.8),(.05,modes(.2,[1760,2640],[.05,.03],[.30,.14])*np.clip(T(.2)/.003,0,1),1)),.05)
+def swish():d=.26;q=T(d);return field(bp(nz(d),1400,5200)*np.sin(np.pi*np.clip(q/d,0,1))**3,.05)
+def outdoors():  # water nearby and a few birds, joined end to end
+    d=11.;q=T(d);w=bp(nz(d),420,1500)*.10*(1+.5*lp(nz(d),3)*18)+bp(nz(d),1500,3600)*.035*(1+.6*lp(nz(d),6)*12)
+    for _ in range(70):
+        t=R.uniform(0,d-.1);f=R.uniform(500,1300);b=T(.05);w=mix(d,(0,w,1),(t,np.sin(6.28*np.cumsum(f*(1+1.6*b/.05))/SR)*np.sin(np.pi*b/.05)**2,R.uniform(.02,.07)))
+    for t0,f,n in((1.1,3100,4),(3.6,2500,2),(5.2,3500,5),(7.9,2700,3),(9.3,3200,3)):
+        for k in range(n):
+            b=T(.085);ph=6.28*np.cumsum(f*(1+.16*np.sin(np.pi*b/.085*1.4+k)))/SR;w=mix(d,(0,w,1),(t0+k*.135+R.uniform(-.01,.01),np.sin(ph)*np.sin(np.pi*b/.085)**2,.075*R.uniform(.6,1)))
+    n=int(.5*SR);r=np.linspace(0,1,n);w[:n]=w[:n]*r+w[-n:]*(1-r);return w[:-n]
+S=dict(pick=ready(),tick=soft(bp(nz(.05),1500,5200)*ex(.05,.008,.002)+modes(.05,[1900],[.012],[.8]),5200),foot=foot(),stomp=stomp(),trot=gallop(),clash=clash_(),fall=fallen(),gone=gone(),thud=field(soft(thud(),1700),.06),sail=field(sail(),.05),beat=field(beat(),.05),breath=field(breath(),.08),steel=field(mix(.6,(0,swish(),.8),(.05,modes(.5,[2093,3140,4200],[.16,.10,.06],[.5,.3,.2])*np.clip(T(.5)/.004,0,1),.8)),.1),tom=tom(),toms=toms(),
+ check=notes((0,587,.8),(.16,466,1)),sad=notes((0,440,.8),(.22,370,.8),(.46,294,1)),win=notes((0,392,.6),(.11,494,.65),(.22,587,.7),(.33,784,1)),good=notes((0,587,.7),(.10,784,1)),outdoors=outdoors())
+lev=dict(pick=.45,tick=.22,foot=.42,stomp=.85,trot=.80,clash=.80,fall=.65,gone=.50,thud=.65,sail=.50,beat=.65,breath=.7,steel=.55,tom=.6,toms=.65,check=.8,sad=.65,win=.8,good=.65,outdoors=.20)
 pos={};buf=[np.zeros(int(.05*SR))];mk=np.zeros(int(.10*SR));mk[:int(.004*SR)]=.95;buf.append(mk);at=.15;pk=[]
 for n,x in S.items():
-    f=hp(x,350,4);e=np.sqrt(fftconvolve(f*f,np.ones(int(.05*SR))/int(.05*SR))[:len(f)].max());y=x/e*.30*lev[n];y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.27*np.tanh((np.abs(y)-.7)/.27)),y);q=np.abs(y)>.004;y=y[:np.nonzero(q)[0].max()+1];y[-200:]*=np.linspace(1,0,min(200,len(y)));f=hp(y,350,4);pk.append((n,round(len(y)/SR,2),round(float(np.abs(y).max()),2),round(20*np.log10(np.sqrt(fftconvolve(f*f,np.ones(1600)/1600).max())+1e-9),1)));pos[n]=[round(at-.05,4),round(len(y)/SR,3)];buf+= [y,np.zeros(int(.06*SR))];at+=len(y)/SR+.06
+    f=hp(x,350,4);e=np.sqrt(fftconvolve(f*f,np.ones(int(.05*SR))/int(.05*SR))[:len(f)].max());y=x/e*.27*lev[n];y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.27*np.tanh((np.abs(y)-.7)/.27)),y);q=np.abs(y)>.002;y=y if n=='outdoors' else y[:np.nonzero(q)[0].max()+1];y[-200:]*=np.linspace(1,0,min(200,len(y))) if n!='outdoors' else 1;f=hp(y,350,4);pk.append((n,round(len(y)/SR,2),round(float(np.abs(y).max()),2),round(20*np.log10(np.sqrt(fftconvolve(f*f,np.ones(1600)/1600).max())+1e-9),1)));pos[n]=[round(at-.05,4),round(len(y)/SR,3)];buf+= [y,np.zeros(int(.06*SR))];at+=len(y)/SR+.06
 x=np.concatenate(buf);open('/tmp/s.raw','wb').write((np.clip(x,-1,1)*32767).astype('<i2').tobytes());subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','/tmp/s.raw','-b:a','72k','/tmp/s.mp3'],check=True)
 d=open('/tmp/s.mp3','rb').read();json.dump({'at':pos,'mp3':base64.b64encode(d).decode()},open(sys.argv[1] if len(sys.argv)>1 else 'sounds.json','w'));print('seconds',round(at,1),'KB',len(d)//1024);[print(*p) for p in pk]

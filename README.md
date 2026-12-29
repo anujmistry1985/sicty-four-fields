@@ -1,8 +1,19 @@
 # Sixty-Four Fields
 
-![The field in the middle of a war](icons/preview.jpg)
+![The living diorama in the middle of a game](icons/preview.jpg)
 
-Chess as a war, seen by the eagle above it. The board is farmland. Every piece is a war machine shaped like its chess piece, with troops standing the way it attacks.
+A living chess world to lean over. The board is a small country cut out of the ground, with a stream and a waterfall, trees, ruins and two camps. Every piece is a character that breathes, walks, reacts and fights.
+
+| Character | Chess piece |
+| --- | --- |
+| Soldier with a pike | pawn |
+| Horseman | knight |
+| Balloon | bishop |
+| War elephant with a tower | rook |
+| Dragon | queen |
+| King | king |
+
+Those who are taken wait at the other side's camp.
 
 **Play:** https://anujmistry1985.github.io/sicty-four-fields/
 
@@ -11,14 +22,20 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. It t
 ## Ways to play
 
 - **Three commanders:** easy, medium and hard, each with their own country and temper.
-- **A friend on the same phone:** take turns, and the field turns to face whoever is to move.
+- **A friend on the same phone:** take turns, and the land turns to face whoever is to move.
 - **A friend far away:** one player starts a war with a secret word, the other joins with the same word.
 
-Drag one of your armies to a lit field to give an order. Slide the field with one finger when it is close, pinch to come closer or go higher, and tap **View** to switch between the whole field, a close view and a view from straight above.
+Drag one of your pieces to a lit field to give an order. Drag on empty ground to turn and tilt the world. With two fingers, pinch to lean in and twist to turn it. **View** goes back to the whole country, then a close view, then straight above.
 
 ## The war map
 
-Every field shows exactly who can strike it. A blue or red edge means only that side can, and a thicker edge means more armies. A split field is contested, and the bigger share has more armies aimed at it. A bare field is out of everyone's reach. A star fort marks each side's best guarded army, and arrows show where each side is attacking hardest. Tap any field to see who reaches it. Turn the map off under **More**.
+Tap **Map** on the bar to turn it on or off.
+
+- **Thin lines** around a field show exactly who can strike it: one line for each piece, up to three. A field split between blue and red is contested, and the bigger share has more pieces aimed at it. A field with no lines is out of everyone's reach.
+- **Shadows** show threats. When a piece can be taken, the shadow of the attacker falls across the board onto it.
+- **Lanterns** show defence. One small lantern stands beside a piece for each friend that guards it.
+
+Tap any field to see who reaches it. **More → Ink lines** turns the drawn outline and stepped light on the pieces on or off.
 
 ## Turning the site on
 
@@ -39,16 +56,15 @@ The site is plain static files with no build step.
 | `app.js` | turns, orders, menus, two-player modes |
 | `engine.js` | chess rules, the computer players, judging how good a move was |
 | `war.js` | how orders, captures and great moves are staged |
-| `life.js` | the fighting that goes on between moves |
-| `men.js`, `host.js` | soldiers and horses, war machines |
-| `land.js`, `flora.js` | fields, camps, river, weather, trees and hedges |
+| `men.js`, `host.js` | the characters and how they move |
+| `land.js` | the country around the board, the stream, thin map lines and lanterns |
 | `render.js`, `fx.js` | picture, smoke and fire |
 | `sound.js`, `sounds.json` | sound; the sounds are made by `tools/sound/make.py` |
 | `net.js` | online play |
 
 After any change, run `python3 tools/stamp.py` from the repo root and commit the result, so that phones pick up the new version.
 
-The pictures and models were made with the scripts in `tools/`: the war machines are sculpted in `tools/sculpt`, and the ground, trees and troop sheets are rendered with Blender's Python module in `tools/render`. The paths inside those scripts are the ones used when they were made, and will need changing to run elsewhere.
+The pictures and models were made with the scripts in `tools/`: the pieces are sculpted in `tools/sculpt`, and the ground and the soldiers are prepared with Blender's Python module in `tools/render`. The paths inside those scripts are the ones used when they were made, and will need changing to run elsewhere.
 
 ## Credits
 
