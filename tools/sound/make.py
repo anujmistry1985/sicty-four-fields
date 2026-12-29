@@ -145,6 +145,11 @@ def fallen():
 def ready():  # it steps up
     return field(mix(.30,(0,soft(bp(nz(.16),700,3600)*np.sin(np.pi*T(.16)/.16)**2,4200),.8),(.05,modes(.2,[1760,2640],[.05,.03],[.30,.14])*np.clip(T(.2)/.003,0,1),1)),.05)
 def swish():d=.26;q=T(d);return field(bp(nz(d),1400,5200)*np.sin(np.pi*np.clip(q/d,0,1))**3,.05)
+def splash():
+    d=.36;q=T(d);x=bp(nz(d),700,3800)*np.clip(q/.008,0,1)*np.exp(-q/.055)*.9+bp(nz(d),300,1100)*ex(d,.04,.004)*.7
+    for _ in range(9):
+        t=R.uniform(.03,.26);b=T(.035);x=mix(d,(0,x,1),(t,np.sin(6.28*np.cumsum(R.uniform(700,1500)*(1+1.5*b/.035))/SR)*np.sin(np.pi*b/.035)**2,R.uniform(.06,.2)))
+    return field(soft(x,4200),.05)
 def outdoors():  # water nearby and a few birds, joined end to end
     d=11.;q=T(d);w=bp(nz(d),420,1500)*.10*(1+.5*lp(nz(d),3)*18)+bp(nz(d),1500,3600)*.035*(1+.6*lp(nz(d),6)*12)
     for _ in range(70):
@@ -153,9 +158,9 @@ def outdoors():  # water nearby and a few birds, joined end to end
         for k in range(n):
             b=T(.085);ph=6.28*np.cumsum(f*(1+.16*np.sin(np.pi*b/.085*1.4+k)))/SR;w=mix(d,(0,w,1),(t0+k*.135+R.uniform(-.01,.01),np.sin(ph)*np.sin(np.pi*b/.085)**2,.075*R.uniform(.6,1)))
     n=int(.5*SR);r=np.linspace(0,1,n);w[:n]=w[:n]*r+w[-n:]*(1-r);return w[:-n]
-S=dict(pick=ready(),tick=soft(bp(nz(.05),1500,5200)*ex(.05,.008,.002)+modes(.05,[1900],[.012],[.8]),5200),foot=foot(),stomp=stomp(),trot=gallop(),clash=clash_(),fall=fallen(),gone=gone(),thud=field(soft(thud(),1700),.06),sail=field(sail(),.05),beat=field(beat(),.05),breath=field(breath(),.08),steel=field(mix(.6,(0,swish(),.8),(.05,modes(.5,[2093,3140,4200],[.16,.10,.06],[.5,.3,.2])*np.clip(T(.5)/.004,0,1),.8)),.1),tom=tom(),toms=toms(),
+S=dict(pick=ready(),tick=soft(bp(nz(.05),1500,5200)*ex(.05,.008,.002)+modes(.05,[1900],[.012],[.8]),5200),foot=foot(),stomp=stomp(),trot=gallop(),clash=clash_(),splash=splash(),fall=fallen(),gone=gone(),thud=field(soft(thud(),1700),.06),sail=field(sail(),.05),beat=field(beat(),.05),breath=field(breath(),.08),steel=field(mix(.6,(0,swish(),.8),(.05,modes(.5,[2093,3140,4200],[.16,.10,.06],[.5,.3,.2])*np.clip(T(.5)/.004,0,1),.8)),.1),tom=tom(),toms=toms(),
  check=notes((0,587,.8),(.16,466,1)),sad=notes((0,440,.8),(.22,370,.8),(.46,294,1)),win=notes((0,392,.6),(.11,494,.65),(.22,587,.7),(.33,784,1)),good=notes((0,587,.7),(.10,784,1)),outdoors=outdoors())
-lev=dict(pick=.45,tick=.22,foot=.42,stomp=.85,trot=.80,clash=.80,fall=.65,gone=.50,thud=.65,sail=.50,beat=.65,breath=.7,steel=.55,tom=.6,toms=.65,check=.8,sad=.65,win=.8,good=.65,outdoors=.20)
+lev=dict(pick=.45,tick=.22,foot=.42,stomp=.85,trot=.80,clash=.80,splash=.62,fall=.65,gone=.50,thud=.65,sail=.50,beat=.65,breath=.7,steel=.55,tom=.6,toms=.65,check=.8,sad=.65,win=.8,good=.65,outdoors=.20)
 pos={};buf=[np.zeros(int(.05*SR))];mk=np.zeros(int(.10*SR));mk[:int(.004*SR)]=.95;buf.append(mk);at=.15;pk=[]
 for n,x in S.items():
     f=hp(x,350,4);e=np.sqrt(fftconvolve(f*f,np.ones(int(.05*SR))/int(.05*SR))[:len(f)].max());y=x/e*.27*lev[n];y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.27*np.tanh((np.abs(y)-.7)/.27)),y);q=np.abs(y)>.002;y=y if n=='outdoors' else y[:np.nonzero(q)[0].max()+1];y[-200:]*=np.linspace(1,0,min(200,len(y))) if n!='outdoors' else 1;f=hp(y,350,4);pk.append((n,round(len(y)/SR,2),round(float(np.abs(y).max()),2),round(20*np.log10(np.sqrt(fftconvolve(f*f,np.ones(1600)/1600).max())+1e-9),1)));pos[n]=[round(at-.05,4),round(len(y)/SR,3)];buf+= [y,np.zeros(int(.06*SR))];at+=len(y)/SR+.06

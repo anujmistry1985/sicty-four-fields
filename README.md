@@ -2,18 +2,18 @@
 
 ![The living diorama in the middle of a game](icons/preview.jpg)
 
-A living chess world to lean over. The board is a small country cut out of the ground, with a stream and a waterfall, trees, ruins and two camps. Every piece is a character that breathes, walks, reacts and fights.
+Chess, fought in a living country. The board is sixty-four rice paddies, wet and dry, between a cliff, a pond and a village. Grass moves in the wind, mist drifts over the edges, and every piece is a person or an animal that walks, rides, splashes, raises dust and fights.
 
 | Character | Chess piece |
 | --- | --- |
-| Soldier with a pike | pawn |
+| Soldier with a spear | pawn |
 | Horseman | knight |
-| Balloon | bishop |
-| War elephant with a tower | rook |
+| Sage with a staff of light | bishop |
+| War elephant | rook |
 | Dragon | queen |
-| King | king |
+| King under a parasol | king |
 
-Those who are taken wait at the other side's camp.
+Those who are taken wait at the other side's edge of the field.
 
 **Play:** https://anujmistry1985.github.io/sicty-four-fields/
 
@@ -25,7 +25,7 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. It t
 - **A friend on the same phone:** take turns, and the land turns to face whoever is to move.
 - **A friend far away:** one player starts a war with a secret word, the other joins with the same word.
 
-Drag one of your pieces to a lit field to give an order. Drag on empty ground to turn and tilt the world. With two fingers, pinch to lean in and twist to turn it. **View** goes back to the whole country, then a close view, then straight above.
+Drag one of your pieces to a lit field to give an order. Drag on empty ground to turn and tilt the view. With two fingers, pinch to lean in and twist to turn it. **View** goes back to the whole country, then a close view, then straight above. Turning the phone on its side gives a wider view.
 
 ## The war map
 
@@ -35,7 +35,7 @@ Tap **Map** on the bar to turn it on or off.
 - **Shadows** show threats. When a piece can be taken, the shadow of the attacker falls across the board onto it.
 - **Lanterns** show defence. One small lantern stands beside a piece for each friend that guards it.
 
-Tap any field to see who reaches it. **More → Ink lines** turns the drawn outline and stepped light on the pieces on or off.
+Tap any field to see who reaches it. With the map off, only the country and the characters are left.
 
 ## Turning the site on
 
@@ -57,7 +57,8 @@ The site is plain static files with no build step.
 | `engine.js` | chess rules, the computer players, judging how good a move was |
 | `war.js` | how orders, captures and great moves are staged |
 | `men.js`, `host.js` | the characters and how they move |
-| `land.js` | the country around the board, the stream, thin map lines and lanterns |
+| `land.js` | the paddies, grass, water, village and mist, and the map lines |
+| `flora.js` | trees and bushes |
 | `render.js`, `fx.js` | picture, smoke and fire |
 | `sound.js`, `sounds.json` | sound; the sounds are made by `tools/sound/make.py` |
 | `net.js` | online play |

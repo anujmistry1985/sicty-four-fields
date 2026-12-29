@@ -29,6 +29,7 @@ export class Sound {
   /* footsteps for as long as the walk takes */
   march(d = .6, r = 1) { const n = Math.max(1, Math.round(d / .19)); for (let i = 0; i < n; i++) this.play('foot', { wait: i * d / n + .03, v: .85 + .15 * (i % 2), r: r * (i % 2 ? .94 : 1.04), gap: .02 }); }
   heavy(d = .8) { const n = Math.max(1, Math.round(d / .26)); for (let i = 0; i < n; i++) this.play('stomp', { wait: i * d / n + .05, v: .7 + .2 * (i % 2), r: i % 2 ? .92 : 1.02, gap: .02 }); }
+  splash(v = .6) { this.play('splash', { v, r: .9 + Math.random() * .2, gap: .12 }); }
   clash() { this.play('clash'); }
   gone() { this.play('gone', { gap: .2 }); }
   fall_() { this.play('fall'); }

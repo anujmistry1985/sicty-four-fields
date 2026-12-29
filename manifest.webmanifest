@@ -1,7 +1,7 @@
 {
  "name": "Sixty-Four Fields",
  "short_name": "64 Fields",
- "description": "A living chess world to lean over.",
+ "description": "Chess, fought in a living country.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
