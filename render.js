@@ -4,6 +4,8 @@ export const V3 = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b 
 /* a field is as deep as the screen is tall: on a phone the board stretches so it fills more of the view */
 const asp0 = innerWidth / innerHeight; export const SZ = asp0 < .62 ? 1.42 : asp0 < .8 ? 1.24 : 1, wz = z => Math.abs(z) <= 4 ? z * SZ : z + Math.sign(z) * (4 * SZ - 4), lz = z => Math.abs(z) <= 4 * SZ ? z / SZ : z - Math.sign(z) * (4 * SZ - 4);
 export const unzip = async b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
+/* the two armies: white, and black with dark red */
+export const SIDE = { 1: new THREE.Color(1, .93, .76), [-1]: new THREE.Color(.90, .055, .035) };
 export const COL = { ours: new THREE.Color(.25, .62, 1), theirs: new THREE.Color(1, .16, .10), gold: new THREE.Color(1, .72, .25), fire: new THREE.Color(1, .42, .10), white: new THREE.Color(1, .95, .85), amber: new THREE.Color(1, .45, .05) };
 const QUAD = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 export class Picture {

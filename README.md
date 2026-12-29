@@ -1,17 +1,19 @@
 # Sixty-Four Fields
 
-![The living diorama in the middle of a game](icons/preview.jpg)
+![The battlefield in the middle of a game](icons/preview.jpg)
 
-Chess as a vast battle. Every piece is a whole battalion, and behind each side a reserve army stretches back into the mist. The board is sixty-four rice paddies, wet and dry, on an open plain with a cliff, a pond and a few farmhouses.
+Chess as a vast battle: a white army against a black one, and behind each side a reserve stretching back into the mist. The board is sixty-four farm fields, light and dark, on an open plain with a cliff, a pond and a few farmhouses.
 
-| Battalion | Chess piece | How it fights |
-| --- | --- | --- |
-| Infantry | pawn | marches one step, kills one step diagonally ahead |
-| Cavalry | knight | rides round the flank in an L |
-| Archer corps | bishop | flights of arrows along the diagonals, then an advance |
-| Elephant corps | rook | charges in a straight line and throws men aside |
-| Dragon guard | queen | fire from above, then the guard goes in |
-| Royal guard | king | a ring of guards around the king and his parasol |
+The stronger the piece, the fewer people it needs. Each gets 36 divided by its worth in pawns.
+
+| Battalion | Chess piece | Worth | People | How it looks and fights |
+| --- | --- | --- | --- | --- |
+| Infantry | pawn | 1 | 36 | a packed square of spears and round shields; kills one step diagonally ahead |
+| Cavalry | knight | 3 | 12 | a wedge of lancers that rides round the flank in an L |
+| Archer corps | bishop | 3 | 12 | tall, cloaked, drawn up in a cross along the diagonals; volleys of arrows |
+| War elephant | rook | 5 | 7 | a walking castle with three men in its tower and four guards; charges in a straight line |
+| Dragon queen | queen | 9 | 4 | the queen riding a dragon, with three guards; fire from above |
+| King | king | beyond price | 1 | stands alone, crowned, with a long train |
 
 Every battalion carries a standard with its chess sign. Standards that are taken are planted along the winner's edge of the field.
 
@@ -31,7 +33,7 @@ Drag one of your battalions to a lit field to give an order. Drag on empty groun
 
 Tap **Map** on the bar to turn it on or off.
 
-- **Thin lines** around a field show exactly who can strike it: one line for each battalion, up to three. A field split between blue and red is contested, and the bigger share has more battalions aimed at it. A field with no lines is out of everyone's reach.
+- **Thin lines** around a field show exactly who can strike it: one line for each battalion, up to three. Pale lines belong to White, red lines to Black. A field with both pale and red lines is contested, and the bigger share has more battalions aimed at it. A field with no lines is out of everyone's reach.
 - **Shadows** show threats. When a battalion can be taken, the shadow of the attacker falls across the board onto it.
 - **Lanterns** show defence. One small lantern stands beside a battalion for each friend that guards it.
 
@@ -57,7 +59,7 @@ The site is plain static files with no build step.
 | `engine.js` | chess rules, the computer players, judging how good a move was |
 | `war.js` | how orders, captures and great moves are staged |
 | `men.js`, `host.js` | the battalions: formations, movement, the fallen, standards |
-| `land.js` | the paddies, grass, water, village and mist, and the map lines |
+| `land.js` | the fields, grass, water, village and mist, and the map lines |
 | `flora.js` | trees and bushes |
 | `render.js`, `fx.js` | picture, smoke and fire |
 | `sound.js`, `sounds.json` | sound; the sounds are made by `tools/sound/make.py` |
@@ -65,8 +67,8 @@ The site is plain static files with no build step.
 
 After any change, run `python3 tools/stamp.py` from the repo root and commit the result, so that phones pick up the new version.
 
-The pictures and models were made with the scripts in `tools/`: the figures are sculpted in `tools/sculpt`, and the ground and the soldiers are prepared with Blender's Python module in `tools/render`. The paths inside those scripts are the ones used when they were made, and will need changing to run elsewhere.
+The pictures and models were made with the scripts in `tools/`: the figures are sculpted in `tools/sculpt`, and the ground and trees are prepared with Blender's Python module in `tools/render`. The paths inside those scripts are the ones used when they were made, and will need changing to run elsewhere.
 
 ## Credits
 
-Built with [three.js](https://threejs.org) (MIT) and the fonts Gloock and Figtree (SIL Open Font License). Licence texts are in `licenses/`. The soldiers, horses, smoke and fire come from [Tabletop Thunder](https://github.com/anujmistry1985/tabletop-thunder).
+Built with [three.js](https://threejs.org) (MIT) and the fonts Gloock and Figtree (SIL Open Font License). Licence texts are in `licenses/`. The movements of men and horses, the smoke and the fire come from [Tabletop Thunder](https://github.com/anujmistry1985/tabletop-thunder).
