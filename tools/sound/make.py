@@ -82,47 +82,11 @@ def tick():return bp(nz(.035),1800,6000)*ex(.035,.005)
 def pick():return mix(.13,(0,step(.8),1),(.03,modes(.09,[2300,3400,5100],[.02,.015,.01],[.5,.4,.3]),.5))
 def volley():
     return mix(.95,*[(t,musket(),R.uniform(.45,.9)) for t in np.sort(np.r_[0,R.uniform(.02,.33,5)])])
-# ---- the tabletop set: wood, felt, brass and a plucked chime. Nothing louder than a piece being set down firmly.
-def block(f,d=.22,t=1,w=1):  # a wooden base meeting a wooden board
-    return modes(d,np.array([1,1.71,2.65,3.9])*f,np.array([.040,.022,.013,.008])*t,[1,.62,.34,.18])*np.clip(T(d)/.0008,0,1)+bp(nz(d),700,3200)*ex(d,.0035)*.9*w+drive(np.sin(6.28*np.cumsum(f*.42*(1+.5*np.exp(-T(d)/.008)))/SR)*ex(d,.035),1.6)*.55
-def soft(x,f=3400):return lp(x,f)
-def room(x,w=.10):  # a small panelled room
-    n=int(.30*SR);ir=np.zeros(n);ir[0]=1
-    for t,g in((.007,.30),(.013,.22),(.021,.17),(.034,.11)):ir[int(t*SR)]+=g*w*4
-    ir[1:]+=lp(R.normal(0,1,n-1),2600)*np.exp(-np.arange(n-1)/SR/.06)*w*.05;return fftconvolve(x,ir)[:len(x)+n//2]
-def place():return room(soft(block(395)))
-def tock():return room(soft(mix(.30,(0,block(520,.2),1),(.012,block(690,.15),.6)),4200))
-def topple_():return room(soft(mix(.62,(0,block(560,.16),.55),(.15,block(450,.2),1),(.235,block(610,.15),.55),(.30,block(560,.12),.34),(.345,block(640,.1),.2)),3800))
-def felt():d=.20;q=T(d);return soft(bp(nz(d),300,1500)*np.sin(np.pi*np.clip(q/d,0,1))**2,1800)
-def lift():return room(mix(.24,(0,felt(),.7),(.02,block(720,.1),.30)),.05)
-def trot():
-    L=[]
-    for g in range(2):
-        for k,o in enumerate((0,.085,.150)):L.append((g*.235+o,soft(block(R.uniform(600,680)*(1.18 if k==2 else 1),.12,.8,.4),3000),[.55,.6,1][k]))
-    return room(mix(.55,*L))
-def roll():
-    d=.55;q=T(d);e=np.clip(q/.06,0,1)*np.clip((d-q)/.12,0,1);x=bp(nz(d),160,1100)*(.7+.3*np.sin(6.28*9*q))*e;return room(mix(d,(0,soft(x,1600),.9),*[(t,soft(block(330+30*k,.14,.8,.3),1800),.30) for k,t in enumerate((.06,.20,.34,.46))]),.06)
-def sail():d=.42;q=T(d);return soft(bp(nz(d),260,1500)*np.sin(np.pi*np.clip(q/d,0,1))**1.8*(.8+.2*np.sin(6.28*11*q)),2200)
-def beat():
-    L=[]
-    for t in(0,.21):d=.22;q=T(d);L.append((t,soft(bp(nz(d),180,900)*np.sin(np.pi*q/d)**2,1500),1))
-    return room(mix(.46,*L),.05)
-def breath():d=.55;q=T(d);e=np.clip(q/.10,0,1)*np.exp(-np.clip(q-.16,0,9)/.14);return soft(bp(nz(d),240,1700)*e*(1+.5*lp(nz(d),18)*6),2400)
-def pluck(f,d=1.0,g=1):q=T(d);return (np.sin(6.2832*f*q)*np.exp(-q/.30)+.32*np.sin(6.2832*f*2.0*q)*np.exp(-q/.16)+.13*np.sin(6.2832*f*5.4*q)*np.exp(-q/.035)+.10*np.sin(6.2832*f*3.0*q)*np.exp(-q/.09))*np.clip(q/.002,0,1)*g+bp(nz(d),900,3000)*ex(d,.003)*.12
-def notes(*L):return room(mix(max(t for t,_,_ in L)+1.0,*[(t,pluck(f),g) for t,f,g in L]),.16)
-def brass():return room(modes(.75,[1046,1571,2213,2890,3702],[.16,.12,.08,.05,.03],[1,.55,.4,.22,.12])*np.clip(T(.75)/.001,0,1)+bp(nz(.75),1500,5000)*ex(.75,.006)*.35,.12)
-def tom():d=.5;q=T(d);return room(drive(np.sin(6.28*np.cumsum(128+70*np.exp(-q/.03))/SR)*ex(d,.10,.002)+.4*np.sin(6.28*262*q)*ex(d,.05),1.8)+soft(bp(nz(d),300,1500)*ex(d,.012),1800)*.4,.12)
-def toms():t=tom();return mix(.85,(0,t,.55),(.17,t,.7),(.34,t,1))
-def hearth():  # eight seconds of a quiet fire, joined end to end
-    d=8.;x=lp(nz(d),420)*.10*(1+.35*lp(nz(d),.9)*30);
-    for _ in range(46):
-        t=R.uniform(0,d-.1);x=mix(d,(0,x,1),(t,bp(nz(.05),R.uniform(500,1100),R.uniform(1800,4200))*ex(.05,R.uniform(.002,.009)),R.lognormal(-1.6,.7)))
-    n=int(.4*SR);r=np.linspace(0,1,n);x[:n]=x[:n]*r+x[-n:]*(1-r);return x[:-n]
-S=dict(pick=lift(),tick=soft(block(980,.05,.5,.2),3000),land=place(),tock=tock(),fall=topple_(),thud=room(soft(block(240,.24,1.2,.5),1500)),trot=trot(),roll=roll(),sail=sail(),beat=beat(),breath=breath(),brass=brass(),tom=tom(),toms=toms(),
- check=notes((0,587,.8),(.16,466,1)),sad=notes((0,440,.8),(.22,370,.8),(.46,294,1)),win=notes((0,392,.6),(.11,494,.65),(.22,587,.7),(.33,784,1)),good=notes((0,587,.7),(.10,784,1)),hearth=hearth())
-lev=dict(pick=.45,tick=.22,land=.85,tock=.95,fall=.95,thud=.7,trot=.72,roll=.62,sail=.45,beat=.55,breath=.6,brass=.6,tom=.65,toms=.7,check=.8,sad=.65,win=.8,good=.65,hearth=.16)
+S=dict(pick=pick(),tick=tick(),boots=boots(),gallop=hoofs(),wheels=wheels(),cloth=cloth(),wings=wings(),land=drop(),drum=drum(),deep=deep(),clash=clash(),sword=sword(),musket=musket(),musket2=musket(1.3),volley=volley(),cannon=cannon(),blast=blast(),splinter=splinter(),thud=thud(),flame=flame(),roar=roar(),shout=shout(),horn=horn(),alarm=horn(((0,.13,294),(.19,.26,392))),fall=horn(((0,.20,262),(.24,.34,196))),win=horn(((0,.14,262),(.17,.14,330),(.34,.50,392))))
+# level by what a small speaker actually plays: 350 Hz and up
+lev=dict(pick=.5,tick=.32,cloth=.6,land=.7,boots=.75,gallop=.85,wheels=.8,wings=.7,drum=.8,horn=.75,alarm=.95,fall=.7,win=.9,shout=.8,flame=.75,thud=.8,cannon=1.15,blast=1.05,volley=1.05,musket=1,musket2=1,clash=1,sword=.9,splinter=.9,roar=.95,deep=.85)
 pos={};buf=[np.zeros(int(.05*SR))];mk=np.zeros(int(.10*SR));mk[:int(.004*SR)]=.95;buf.append(mk);at=.15;pk=[]
 for n,x in S.items():
-    f=hp(x,350,4);e=np.sqrt(fftconvolve(f*f,np.ones(int(.05*SR))/int(.05*SR))[:len(f)].max());y=x/e*.27*lev[n];y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.27*np.tanh((np.abs(y)-.7)/.27)),y);q=np.abs(y)>.002;y=y if n=='hearth' else y[:np.nonzero(q)[0].max()+1];y[-200:]*=np.linspace(1,0,min(200,len(y))) if n!='hearth' else 1;f=hp(y,350,4);pk.append((n,round(len(y)/SR,2),round(float(np.abs(y).max()),2),round(20*np.log10(np.sqrt(fftconvolve(f*f,np.ones(1600)/1600).max())+1e-9),1)));pos[n]=[round(at-.05,4),round(len(y)/SR,3)];buf+= [y,np.zeros(int(.06*SR))];at+=len(y)/SR+.06
+    f=hp(x,350,4);e=np.sqrt(fftconvolve(f*f,np.ones(int(.05*SR))/int(.05*SR))[:len(f)].max());y=x/e*.30*lev[n];y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.27*np.tanh((np.abs(y)-.7)/.27)),y);q=np.abs(y)>.004;y=y[:np.nonzero(q)[0].max()+1];y[-200:]*=np.linspace(1,0,min(200,len(y)));f=hp(y,350,4);pk.append((n,round(len(y)/SR,2),round(float(np.abs(y).max()),2),round(20*np.log10(np.sqrt(fftconvolve(f*f,np.ones(1600)/1600).max())+1e-9),1)));pos[n]=[round(at-.05,4),round(len(y)/SR,3)];buf+= [y,np.zeros(int(.06*SR))];at+=len(y)/SR+.06
 x=np.concatenate(buf);open('/tmp/s.raw','wb').write((np.clip(x,-1,1)*32767).astype('<i2').tobytes());subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','/tmp/s.raw','-b:a','72k','/tmp/s.mp3'],check=True)
 d=open('/tmp/s.mp3','rb').read();json.dump({'at':pos,'mp3':base64.b64encode(d).decode()},open(sys.argv[1] if len(sys.argv)>1 else 'sounds.json','w'));print('seconds',round(at,1),'KB',len(d)//1024);[print(*p) for p in pk]

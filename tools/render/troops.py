@@ -33,7 +33,7 @@ def deci(parts,ratio,name):
         if len(g)<2:g.append((0,g[0][1]))
         s=g[0][0]+g[1][0] or 1;bi[i]=[int(o.vertex_groups[x[1]].name) for x in g];bw[i]=g[0][0]/s
     print(name,'verts',n,'tris',len(V)//3,flush=True);return dict(name=name,p=p,n=nr,u=u,b=bi,w=bw,i=np.array(V))
-M=[deci([('body1','body'),('musket1','musket'),('pack1','pack')],.85,'foot2'),deci([('body1','body'),('sabre1','sabre')],.85,'man2'),deci([('horse1','horse')],.85,'horse2')]
+M=[deci([('body1','body'),('musket1','musket'),('pack1','pack')],.29,'foot0'),deci([('body1','body'),('musket1','musket')],.115,'foot1'),deci([('body1','body'),('sabre1','sabre')],.34,'man0'),deci([('body1','body')],.12,'man1'),deci([('horse1','horse')],.34,'horse0'),deci([('horse1','horse')],.13,'horse1')]
 clips={'man':['stand','march','aim','fire','run','chg','cheer','ride','gal','limp'],'horse':['hst','hgal','hwalk','hlimp']}
 buf=bytearray();J=dict(mesh=[],rig={})
 def put(a):
