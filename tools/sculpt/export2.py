@@ -1,9 +1,9 @@
-from units2 import *
+from units3 import *
 import fast_simplification as fs, struct, gzip, base64
 from skimage.measure import marching_cubes
 lib.verts.argtypes=[C.c_void_p,C.c_int,C.c_void_p,C.c_void_p,C.c_void_p,C.c_int,C.c_void_p,C.c_int];lib.grid.argtypes=[C.c_void_p]+[C.c_float]*4+[C.c_int]*3
 head=[];blob=b''
-for n,f,T,h,b in UN2:
+for n,f,T,h,b in UN3:
     s=f();s.pack();nx,ny,nz=[int((b[i+3]-b[i])/h)+1 for i in range(3)];g=np.zeros((nx,ny,nz),np.float32);lib.grid(g.ctypes.data,b[0],b[1],b[2],h,nx,ny,nz)
     v,fa,_,_=marching_cubes(g,0);v=v*h+np.array(b[:3]);v,fa=fs.simplify(v.astype(np.float32),fa.astype(np.int32),target_count=T,agg=5);v=np.ascontiguousarray(v,np.float32);k=len(v)
     no=np.zeros((k,3),np.float32);co=np.zeros((k,8),np.float32);bw=np.zeros((k,len(BN)),np.float32);lib.verts(v.ctypes.data,k,s.MA.ctypes.data,no.ctypes.data,co.ctypes.data,len(BN),bw.ctypes.data,2)
