@@ -2,18 +2,20 @@
 
 ![The battlefield in the middle of a game](icons/preview.jpg)
 
-Chess as a vast battle: a white army against a black one, and behind each side a reserve stretching back into the mist. The board is sixty-four farm fields, light and dark, on an open plain with a cliff, a pond and a few farmhouses.
+Chess as a vast battle, seen the way a king would see it: from a seat on a mountain top, with a white army and a black one drawn up on the plain below and ridges fading into the mist behind them.
 
-The stronger the piece, the fewer people it needs. Each gets 36 divided by its worth in pawns.
+Everything is to scale. A field is about 27 metres wide, the board more than 200, and a man stands two metres tall. Pinch to lean down from the mountain until you are among them.
 
-| Battalion | Chess piece | Worth | People | How it looks and fights |
+The stronger the piece, the fewer people it needs: each gets 180 divided by its worth in pawns. Each has a formation of its own, so it can be told from high above.
+
+| Battalion | Chess piece | Worth | People | Seen from above, and how it fights |
 | --- | --- | --- | --- | --- |
-| Infantry | pawn | 1 | 36 | a packed square of spears and round shields; kills one step diagonally ahead |
-| Cavalry | knight | 3 | 12 | a wedge of lancers that rides round the flank in an L |
-| Archer corps | bishop | 3 | 12 | tall, cloaked, drawn up in a cross along the diagonals; volleys of arrows |
-| War elephant | rook | 5 | 7 | a walking castle with three men in its tower and four guards; charges in a straight line |
-| Dragon queen | queen | 9 | 4 | the queen riding a dragon, with three guards; fire from above |
-| King | king | beyond price | 1 | stands alone, crowned, with a long train |
+| Infantry | pawn | 1 | 180 | a tight block of spears; kills one step diagonally ahead |
+| Cavalry | knight | 3 | 60 | an arrowhead of horses that rides round the flank in an L |
+| Archer corps | bishop | 3 | 60 | a cross along the diagonals; volleys of arrows |
+| Siege tower | rook | 5 | 36 | a rolling tower drawn by two elephants; straight ahead, through anything |
+| Dragon queen | queen | 9 | 20 | the queen on her dragon inside a ring of guards; fire from above |
+| King | king | beyond price | 1 | one man in a great crowned car |
 
 Every battalion carries a standard with its chess sign. Standards that are taken are planted along the winner's edge of the field.
 
@@ -27,7 +29,7 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. It t
 - **A friend on the same phone:** take turns, and the land turns to face whoever is to move.
 - **A friend far away:** one player starts a war with a secret word, the other joins with the same word.
 
-Drag one of your battalions to a lit field to give an order. Drag on empty ground to turn and tilt the view. With two fingers, pinch to lean in and twist to turn it. **View** goes back to the whole country, then a close view, then straight above. Turning the phone on its side gives a wider view.
+Drag one of your battalions to a lit field to give an order. Drag on empty ground to turn and tilt the view. With two fingers, pinch to lean in and twist to turn it. **View** goes back to your seat on the mountain, then a close view, then straight above. Turning the phone on its side gives a wider view.
 
 ## The war map
 

@@ -136,12 +136,12 @@ def horse():
     f.cone((0,2.02,-1.05),(0,1.86,-1.24),.040,.014,k=.03)
     f.g('tail','mane',110,'knn',1,.03,16);f.bez((0,1.46,.90),(0,1.38,1.08),(0,.95,1.07),.055,.095);f.cone((0,.95,1.07),(0,.42,1.04),.092,.020,k=.04)
     # a long cloth over the back, hemmed in gold
-    f.g('drape','cloth',330,'barrel',4,.02,7)
+    f.g('drape','accent',330,'barrel',4,.02,7)
     def shell(m,d,lo):
         f.ell((0,1.30,.02),(.265+d,.285+d,.56+d));f.ell((0,1.34,.56),(.270+d,.290+d,.36+d),k=.12);f.ell((0,1.30,-.48),(.245+d,.300+d,.32+d),k=.12)
         for x in(-1,1):f.ell((x*.225,.98,.12),(.085+d*.5,.46,.66+d),k=.14)
         f.ell((0,1.0,.0),(.235,.62,1.5),op=1,k=.02);f.box((0,lo-.6,0),(.9,.6,1.6),op=1);f.box((0,1.3,-1.18),(.9,.9,.38),op=1)
-    shell('cloth',.030,.70);f.g('dhem','accent',230,'barrel',4,.02,7);shell('accent',.040,.70);f.box((0,1.61,0),(.9,.80,1.6),op=1)
+    shell('cloth',.030,.70);f.g('dhem','cloth',230,'barrel',4,.02,7);shell('accent',.040,.70);f.box((0,1.61,0),(.9,.80,1.6),op=1)
     f.g('saddle','leather',90,0);f.ell((0,1.60,-.04),(.19,.075,.26));f.ell((0,1.65,.17),(.15,.09,.07),k=.09);f.ell((0,1.65,-.25),(.08,.10,.06),k=.09);f.g('chamf','steel',70,5);f.cone((0,1.94,-1.17),(0,1.74,-1.42),.080,.050);f.box((0,1.70,-1.10),(.2,.2,.18),rot=(50,0,0),op=1);f.g('rein','accent',40,'knn');f.tor((0,1.77,-1.28),.088,.012,rot=(-40,0,0));return f
 FIG=dict(foot=pawn,archer=bishop,rider=rider,guard=guard,queen=queen,ruler=king,low=low,horse=horse)
 if __name__=='__main__':
