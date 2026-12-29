@@ -16,6 +16,10 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. It t
 
 Drag one of your armies to a lit field to give an order. Slide the field with one finger when it is close, pinch to come closer or go higher, and tap **View** to switch between the whole field, a close view and a view from straight above.
 
+## The war map
+
+Every field shows exactly who can strike it. A blue or red edge means only that side can, and a thicker edge means more armies. A split field is contested, and the bigger share has more armies aimed at it. A bare field is out of everyone's reach. A star fort marks each side's best guarded army, and arrows show where each side is attacking hardest. Tap any field to see who reaches it. Turn the map off under **More**.
+
 ## Turning the site on
 
 In the repository on GitHub: **Settings → Pages → Deploy from a branch → `main` / root → Save**. The link above works a minute or two later.
@@ -38,7 +42,8 @@ The site is plain static files with no build step.
 | `life.js` | the fighting that goes on between moves |
 | `men.js`, `host.js` | soldiers and horses, war machines |
 | `land.js`, `flora.js` | fields, camps, river, weather, trees and hedges |
-| `render.js`, `fx.js`, `sound.js` | picture, smoke and fire, sound |
+| `render.js`, `fx.js` | picture, smoke and fire |
+| `sound.js`, `sounds.json` | sound; the sounds are made by `tools/sound/make.py` |
 | `net.js` | online play |
 
 After any change, run `python3 tools/stamp.py` from the repo root and commit the result, so that phones pick up the new version.
