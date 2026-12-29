@@ -27,14 +27,19 @@ export class Sound {
   land(k = 1) { this.play('foot', { v: k }); }
   tock() { this.play('steel', { v: .8 }); }
   /* footsteps for as long as the walk takes */
-  march(d = .6, r = 1) { const n = Math.max(1, Math.round(d / .19)); for (let i = 0; i < n; i++) this.play('foot', { wait: i * d / n + .03, v: .85 + .15 * (i % 2), r: r * (i % 2 ? .94 : 1.04), gap: .02 }); }
+  march(d = .6, r = 1) { const n = Math.max(1, Math.round(d / .23)); for (let i = 0; i < n; i++) this.play('tramp', { wait: i * d / n + .03, v: .85 + .15 * (i % 2), r: r * (i % 2 ? .94 : 1.04), gap: .02 }); }
   heavy(d = .8) { const n = Math.max(1, Math.round(d / .26)); for (let i = 0; i < n; i++) this.play('stomp', { wait: i * d / n + .05, v: .7 + .2 * (i % 2), r: i % 2 ? .92 : 1.02, gap: .02 }); }
   splash(v = .6) { this.play('splash', { v, r: .9 + Math.random() * .2, gap: .12 }); }
+  /* many at once */
+  battle(d = 1) { const n = Math.ceil(d / .34); for (let i = 0; i < n; i++) { this.play('melee', { wait: i * .30, v: .8 + Math.random() * .3, r: .9 + Math.random() * .25, gap: .02 }); } }
+  arrows() { this.play('arrows', { r: .92 + Math.random() * .16, gap: .1 }); }
+  cheer(v = 1) { this.play('cheer', { v, r: .92 + Math.random() * .12, gap: .5 }); }
+  trumpet() { this.play('trumpet', { gap: .5 }); }
   clash() { this.play('clash'); }
   gone() { this.play('gone', { gap: .2 }); }
   fall_() { this.play('fall'); }
   thud(v = 1) { this.play('thud', { v }); }
-  hoof() { this.play('trot'); }
+  hoof(d = .8) { this.play('trot'); if (d > .7) this.play('trot', { wait: .42, r: 1.06, gap: .02 }); }
   cloth(v = 1) { this.play('sail', { v }); }
   wings() { this.play('beat'); }
   flame() { this.play('breath', { gap: .2 }); }

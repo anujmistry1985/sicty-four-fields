@@ -2,18 +2,18 @@
 
 ![The living diorama in the middle of a game](icons/preview.jpg)
 
-Chess, fought in a living country. The board is sixty-four rice paddies, wet and dry, between a cliff, a pond and a village. Grass moves in the wind, mist drifts over the edges, and every piece is a person or an animal that walks, rides, splashes, raises dust and fights.
+Chess as a vast battle. Every piece is a whole battalion, and behind each side a reserve army stretches back into the mist. The board is sixty-four rice paddies, wet and dry, on an open plain with a cliff, a pond and a few farmhouses.
 
-| Character | Chess piece |
-| --- | --- |
-| Soldier with a spear | pawn |
-| Horseman | knight |
-| Sage with a staff of light | bishop |
-| War elephant | rook |
-| Dragon | queen |
-| King under a parasol | king |
+| Battalion | Chess piece | How it fights |
+| --- | --- | --- |
+| Infantry | pawn | marches one step, kills one step diagonally ahead |
+| Cavalry | knight | rides round the flank in an L |
+| Archer corps | bishop | flights of arrows along the diagonals, then an advance |
+| Elephant corps | rook | charges in a straight line and throws men aside |
+| Dragon guard | queen | fire from above, then the guard goes in |
+| Royal guard | king | a ring of guards around the king and his parasol |
 
-Those who are taken wait at the other side's edge of the field.
+Every battalion carries a standard with its chess sign. Standards that are taken are planted along the winner's edge of the field.
 
 **Play:** https://anujmistry1985.github.io/sicty-four-fields/
 
@@ -25,17 +25,17 @@ On iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. It t
 - **A friend on the same phone:** take turns, and the land turns to face whoever is to move.
 - **A friend far away:** one player starts a war with a secret word, the other joins with the same word.
 
-Drag one of your pieces to a lit field to give an order. Drag on empty ground to turn and tilt the view. With two fingers, pinch to lean in and twist to turn it. **View** goes back to the whole country, then a close view, then straight above. Turning the phone on its side gives a wider view.
+Drag one of your battalions to a lit field to give an order. Drag on empty ground to turn and tilt the view. With two fingers, pinch to lean in and twist to turn it. **View** goes back to the whole country, then a close view, then straight above. Turning the phone on its side gives a wider view.
 
 ## The war map
 
 Tap **Map** on the bar to turn it on or off.
 
-- **Thin lines** around a field show exactly who can strike it: one line for each piece, up to three. A field split between blue and red is contested, and the bigger share has more pieces aimed at it. A field with no lines is out of everyone's reach.
-- **Shadows** show threats. When a piece can be taken, the shadow of the attacker falls across the board onto it.
-- **Lanterns** show defence. One small lantern stands beside a piece for each friend that guards it.
+- **Thin lines** around a field show exactly who can strike it: one line for each battalion, up to three. A field split between blue and red is contested, and the bigger share has more battalions aimed at it. A field with no lines is out of everyone's reach.
+- **Shadows** show threats. When a battalion can be taken, the shadow of the attacker falls across the board onto it.
+- **Lanterns** show defence. One small lantern stands beside a battalion for each friend that guards it.
 
-Tap any field to see who reaches it. With the map off, only the country and the characters are left.
+Tap any field to see who reaches it. With the map off, only the land and the armies are left.
 
 ## Turning the site on
 
@@ -56,7 +56,7 @@ The site is plain static files with no build step.
 | `app.js` | turns, orders, menus, two-player modes |
 | `engine.js` | chess rules, the computer players, judging how good a move was |
 | `war.js` | how orders, captures and great moves are staged |
-| `men.js`, `host.js` | the characters and how they move |
+| `men.js`, `host.js` | the battalions: formations, movement, the fallen, standards |
 | `land.js` | the paddies, grass, water, village and mist, and the map lines |
 | `flora.js` | trees and bushes |
 | `render.js`, `fx.js` | picture, smoke and fire |
@@ -65,7 +65,7 @@ The site is plain static files with no build step.
 
 After any change, run `python3 tools/stamp.py` from the repo root and commit the result, so that phones pick up the new version.
 
-The pictures and models were made with the scripts in `tools/`: the pieces are sculpted in `tools/sculpt`, and the ground and the soldiers are prepared with Blender's Python module in `tools/render`. The paths inside those scripts are the ones used when they were made, and will need changing to run elsewhere.
+The pictures and models were made with the scripts in `tools/`: the figures are sculpted in `tools/sculpt`, and the ground and the soldiers are prepared with Blender's Python module in `tools/render`. The paths inside those scripts are the ones used when they were made, and will need changing to run elsewhere.
 
 ## Credits
 

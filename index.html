@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Sixty-four fields</title>
-<meta name="description" content="Chess, fought in a living country. Play three commanders, a friend on the same phone, or a friend far away with a secret word.">
-<meta property="og:title" content="Sixty-Four Fields"><meta property="og:description" content="Chess, fought in a living country."><meta property="og:image" content="https://anujmistry1985.github.io/sicty-four-fields/icons/preview.jpg">
+<meta name="description" content="Every piece is a battalion. Play three commanders, a friend on the same phone, or a friend far away with a secret word.">
+<meta property="og:title" content="Sixty-Four Fields"><meta property="og:description" content="Every piece is a battalion."><meta property="og:image" content="https://anujmistry1985.github.io/sicty-four-fields/icons/preview.jpg">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="64 Fields"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0e1518">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
@@ -21,7 +21,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{d
 </style>
 </head>
 <body class="menu loading">
-<canvas id="gl" aria-label="A small living country with a chessboard of fields"></canvas>
+<canvas id="gl" aria-label="A battlefield with a chessboard of fields and two armies"></canvas>
 <style>
 #veil{position:fixed;inset:0;background:#0e1518;opacity:0;pointer-events:none;transition:opacity .9s}#veil.on{opacity:1}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;transition:opacity .6s}
@@ -38,7 +38,7 @@ body:not(.menu) #menu{opacity:0;visibility:hidden;transition:opacity .5s,visibil
 @media(min-width:900px){#pan{margin:0 0 24px 24px;width:460px}}
 </style>
 <div id="veil"></div>
-<main id="menu"><header><h1>Sixty-Four Fields</h1><p>Chess, fought in a living country.</p></header>
+<main id="menu"><header><h1>Sixty-Four Fields</h1><p>Every piece is a battalion.</p></header>
 <div id="pan"><button id="cont" hidden>Return to your war</button><div id="foes"></div><div id="first"><button aria-pressed="true">You move first</button><button aria-pressed="false">They move first</button></div><button id="pal"><b>Play a friend</b><span>On this phone, or online with a secret word</span></button></div></main>
 <div id="load"><p>Waking the valley</p><div><i></i></div></div>
 <style>
@@ -72,7 +72,7 @@ body.menu #top,body.menu #low{opacity:0;visibility:hidden}
 </style>
 <section class="sheet" id="journal" hidden><header><h2>Orders so far</h2><button class="x">Close</button></header><div id="log"></div></section>
 <section class="sheet" id="opts" hidden><header><h2>More</h2><button class="x">Close</button></header>
-<button role="switch" id="owarn"><span>Warnings<small>Marks your pieces that can be taken</small></span></button><button role="switch" id="omark"><span>Chess symbols<small>Adds a small shield with each piece's chess sign</small></span></button><button role="switch" id="ofront"><span>War map<small>Lines, shadows and lanterns. Also on the main bar.</small></span></button><ul id="key"><li><i class="k1"></i>Only blue can strike here. One thin line for each piece, up to three.</li><li><i class="k2"></i>Only red can strike here</li><li><i class="k3"></i>Contested. The bigger share has more pieces aimed at it.</li><li><i class="k4"></i>A shadow falling on a piece: it can be taken, by whoever casts it</li><li><i class="k5"></i>Lanterns beside a piece: one for each friend that guards it</li><li><i class="k6"></i>Tap any field to see exactly who reaches it</li></ul><button role="switch" id="ofollow"><span>Follow the action<small>Leans in closer for every order</small></span></button><button role="switch" id="oturn"><span>Turn the land<small>With two players on one phone, face whoever is to move</small></span></button><button role="switch" id="oquick"><span>Quick battles<small>Stays above the land and shortens scenes</small></span></button><button role="switch" id="osnd"><span>Sound<small>Plays even with the silent switch on. Use the volume buttons while the game is open.</small></span></button>
+<button role="switch" id="owarn"><span>Warnings<small>Marks your battalions that can be taken</small></span></button><button role="switch" id="omark"><span>Standards<small>A flag with its chess sign over every battalion</small></span></button><button role="switch" id="ofront"><span>War map<small>Lines, shadows and lanterns. Also on the main bar.</small></span></button><ul id="key"><li><i class="k1"></i>Only blue can strike here. One thin line for each battalion, up to three.</li><li><i class="k2"></i>Only red can strike here</li><li><i class="k3"></i>Contested. The bigger share has more battalions aimed at it.</li><li><i class="k4"></i>A shadow falling on a battalion: it can be taken, by whoever casts it</li><li><i class="k5"></i>Lanterns beside a battalion: one for each friend that guards it</li><li><i class="k6"></i>Tap any field to see exactly who reaches it</li></ul><button role="switch" id="ofollow"><span>Follow the action<small>Leans in closer for every order</small></span></button><button role="switch" id="oturn"><span>Turn the land<small>With two players on one phone, face whoever is to move</small></span></button><button role="switch" id="oquick"><span>Quick battles<small>Stays above the land and shortens scenes</small></span></button><button role="switch" id="osnd"><span>Sound<small>Plays even with the silent switch on. Use the volume buttons while the game is open.</small></span></button>
 <div class="acts"><button id="leave">Main menu</button><button id="yield">Withdraw</button></div></section>
 <section class="sheet" id="friend" hidden><header><h2>Play a friend</h2><button class="x">Close</button></header><div id="fr"></div></section>
 <section id="end" hidden><h2></h2><p></p><div class="acts"><button id="next" class="go">Face the next commander</button><button id="again">Fight again</button><button id="leave2">All commanders</button></div></section>

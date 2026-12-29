@@ -2,9 +2,14 @@
 import * as THREE from 'three';
 import { V3, clamp, lerp, smooth, SKY, HAZE, SZ, unzip } from './render.js';
 import { Men, INK } from './men.js';
-export const UNIT = ['', { n: 'Soldier', c: 'pawn', how: 'Marches forward one field, or two from its first line. Strikes one field diagonally ahead.' }, { n: 'Horseman', c: 'knight', how: 'Rides in an L and leaps over anything in the way.' }, { n: 'Sage', c: 'bishop', how: 'Walks any distance along the diagonals and strikes with light.' }, { n: 'Elephant', c: 'rook', how: 'Charges any distance straight ahead, back or sideways.' }, { n: 'Dragon', c: 'queen', how: 'Strikes any distance in every direction. The strongest piece.' }, { n: 'King', c: 'king', how: 'Moves one field at a time. Lose him and the war is over.' }];
-/* s = size, b = the ring at its feet, y = how high it stands or hovers, t = how far it turns to show its best side, r = which way it was modelled */
-const PI = Math.PI, FORM = { 1: { m: 'soldier', s: 3.85, b: .80, t: .5, r: PI }, 2: { m: 'rider', s: 3.2, b: 1.0, t: .75, r: PI }, 3: { m: 'sage', s: 4.05, b: .86, t: .4, r: PI }, 4: { m: 'elephant', s: .71, b: 1.08, t: .55, y: -.01 }, 5: { m: 'dragon', s: .66, b: 1.08, y: .34, t: .4 }, 6: { m: 'ruler', s: 4.05, b: .98, t: .3, r: PI } };
+export const UNIT = ['', { n: 'Infantry', c: 'pawn', how: 'Marches forward one field, or two from its first line. Kills only one step diagonally ahead.' }, { n: 'Cavalry', c: 'knight', how: 'Rides round the flank in an L, past anything in the way.' }, { n: 'Archer corps', c: 'bishop', how: 'Shoots and advances any distance along the diagonals.' }, { n: 'Elephant corps', c: 'rook', how: 'Charges any distance straight ahead, back or sideways.' }, { n: 'Dragon guard', c: 'queen', how: 'Strikes any distance in every direction. The strongest force.' }, { n: 'Royal guard', c: 'king', how: 'Moves one field at a time. Lose the king and the war is over.' }];
+const PI = Math.PI, S0 = .165; /* the size of a man */
+/* who stands where in each battalion: [kind, to the right, to the front, size] */
+const rows = (kind, L, sx, sz, k = 1, st = 0) => L.flatMap((n, r) => Array.from({ length: n }, (_, i) => [kind, (i - (n - 1) / 2) * sx + (r % 2 ? st : 0), ((L.length - 1) / 2 - r) * sz, S0 * k])), around = (n, a, b, kind = 'guard') => Array.from({ length: n }, (_, i) => { const t = (i + .5) / n * 2 * PI, c = Math.cos(t), s = Math.sin(t), m = Math.max(Math.abs(c) / a, Math.abs(s) / b); return [kind, c / m, s / m, S0 * 1.06]; });
+const FORM = low => { const d = SZ > 1.1 ? 1 : 0, D = SZ * .39; return {
+  1: rows('foot', Array(d ? 5 : 4).fill(low ? 5 : 6), low ? .165 : .142, d ? .212 : .185), 2: rows('rider', d ? [3, 4, 3] : [3, 4], .215, d ? .335 : .37, .96, d ? .0 : .0), 3: rows('archer', d ? [6, 5, 6] : [6, 5], .150, d ? .30 : .30, 1.02),
+  4: [...(d ? [['elephant', 0, .26, .36], ['elephant', -.23, -.20, .36], ['elephant', .23, -.20, .36]] : [['elephant', -.21, 0, .36], ['elephant', .21, 0, .36]]), ...[-1, 1].flatMap(q => Array.from({ length: d ? 4 : 3 }, (_, i) => ['foot', q * .43, (i - (d ? 1.5 : 1)) * .24, S0])), ...(d ? [['foot', -.12, .52, S0], ['foot', .12, .52, S0]] : [])],
+  5: [['dragon', 0, 0, .54], ...around(low ? 8 : 12, .38, D)], 6: [['ruler', 0, 0, .235], ...around(low ? 9 : 14, .37, D)] }; };
 const BASE = .0;
 export class Kit {
   constructor(pic) { this.p = pic; this.g = {}; this.col = { 1: { t: { value: new THREE.Color() }, r: { value: new THREE.Color() } }, [-1]: { t: { value: new THREE.Color() }, r: { value: new THREE.Color() } } }; this.sh = {}; this.leaf = { value: V3(1, 1, 1) }; this.coat = { a: { value: new THREE.Color(.060, .165, .39) }, b: { value: new THREE.Color(.46, .058, .034) }, o: { value: 1 } }; }
@@ -68,37 +73,67 @@ al=cl*(.62+.62*gr);al*=.82+.35*T1.r;ro=.92;mt=0.;gD=gr*.006;}
   sky(m, pale = 0) { m.onBeforeCompile = s => { Object.assign(s.uniforms, this.p.uni); s.vertexShader = 'varying vec3 vWw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvWw=(modelMatrix*wq).xyz;'); s.fragmentShader = SKY + HAZE + 'varying vec3 vWw;\n' + s.fragmentShader.replace('#include <color_fragment>', pale ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.56,.45),${pale.toFixed(2)});` : '').replace('#include <opaque_fragment>', 'outgoingLight=haze(outgoingLight*wthr(vWw.xz),vWw);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'sky' + pale; }
   blob() { const s = new THREE.Mesh(this.bg || (this.bg = new THREE.PlaneGeometry(1.12, 1.12).rotateX(-Math.PI / 2)), new THREE.MeshBasicMaterial({ map: this.bt || (this.bt = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(8,7,5,.95)'); g.addColorStop(.55, 'rgba(8,7,5,.55)'); g.addColorStop(1, 'rgba(8,7,5,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })()), transparent: true, depthWrite: false, opacity: .62, fog: false })); s.renderOrder = 1; return s; }
   /* a small standard that names the force in chess terms */
-  badge(ours, type, warn) { const k = [ours, type, warn].join(); if (this.sh[k]) return this.sh[k]; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.beginPath(); x.moveTo(14, 12); x.lineTo(114, 12); x.lineTo(114, 72); x.quadraticCurveTo(112, 104, 64, 122); x.quadraticCurveTo(16, 104, 14, 72); x.closePath(); x.fillStyle = ours ? '#123c86' : '#8e1410'; x.fill(); x.lineWidth = warn ? 13 : 7; x.strokeStyle = warn ? '#ffc02e' : ours ? '#f3f0e4' : '#ffd9c9'; x.stroke(); x.fillStyle = '#fffaf0'; x.font = '82px "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(' ♟♞♝♜♛♚'[type] + '\uFE0E', 64, 61); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return this.sh[k] = new THREE.SpriteMaterial({ map: t, depthTest: false, fog: false, transparent: true }); }
+  badge(ours, type, warn) { const k = [ours, type, warn].join(); if (this.sh[k]) return this.sh[k]; const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#2a1c10'; x.fillRect(14, 8, 8, 248); x.fillStyle = '#e2ab4a'; x.beginPath(); x.arc(18, 9, 8, 0, 7); x.fill(); x.beginPath(); x.moveTo(20, 20); x.bezierCurveTo(56, 8, 84, 36, 122, 22); x.lineTo(108, 66); x.lineTo(124, 112); x.bezierCurveTo(86, 124, 56, 98, 20, 110); x.closePath(); const g = x.createLinearGradient(20, 0, 124, 0), a = ours ? ['#1d4a92', '#2f66bd', '#173c7a'] : ['#8d1c12', '#c23422', '#74150d']; g.addColorStop(0, a[0]); g.addColorStop(.45, a[1]); g.addColorStop(1, a[2]); x.fillStyle = g; x.fill(); x.lineWidth = warn ? 11 : 5; x.strokeStyle = warn ? '#ffc02e' : '#e8c274'; x.stroke(); x.fillStyle = '#fff6e2'; x.font = '74px "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(' ♟♞♝♜♛♚'[type] + '\uFE0E', 68, 66); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return this.sh[k] = new THREE.SpriteMaterial({ map: t, fog: false, transparent: true, alphaTest: .25 }); }
 }
 export const sqp = (s, y = 0) => V3((s & 7) - 3.5, y, (3.5 - (s >> 4)) * SZ);
-/* a modelled man or horseman who stands on a base like any other figure */
-class Figure { constructor(men, kind, side) { this.men = men; this.q = men.take(kind, side); this.on = true; const me = this; this.material = { u: { uHot: { value: 0 }, uBurn: { value: 0 }, uAlive: { value: 1 }, uFlap: { value: 1 } }, dispose() { } }; Object.defineProperty(this.material.u.uHot, 'value', { get: () => me.q?.hot || 0, set: v => { if (me.q) men.heat(me.q, v); } }); } get visible() { return this.on; } set visible(v) { this.on = v; } dispose() { this.men.give(this.q); } }
-const M0 = new THREE.Matrix4(), M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), EU = new THREE.Euler(); let uid = 0;
-export class Army {
-  constructor(kit, v, sq) {
-    this.kit = kit; this.v = v; this.c = v > 0 ? 1 : -1; this.type = Math.abs(v); this.sq = sq; this.id = uid++; this.home = this.c > 0 ? Math.PI : 0; this.pos = sq >= 0 ? sqp(sq) : V3(); this.dir = this.home; this.alt = 0; this.tx = this.tz = 0; this.wob = 0; this.wa = 0; this.k = 1; this.tu = 1; this.act = true; this.clip = ''; this.till = 0; const F = this.F = FORM[this.type], sc = kit.p.scene, men = F.m in kit.men.n;
-    const fig = men ? new Figure(kit.men, F.m, this.c) : kit.inst(F.m, 1, this.c, { own: true, ink: true }), base = kit.base(this.c); if (!men) sc.add(fig); sc.add(base); this.men = men; this.parts = [{ im: fig, fig: true }, { im: base }]; this.u = fig.material.u; this.u.uFlap.value = this.rest = this.type === 5 ? .12 : 0; this.sign = new THREE.Sprite(kit.badge(true, 1)); this.sign.renderOrder = 20; this.sign.visible = false; sc.add(this.sign); this.pose(); this.write(0, 0);
-  }
-  get turn() { return (this.F.t || 0) * (this.c === this.kit.view ? 1 : -1) * this.tu + (this.F.r || 0); }
-  heat(v) { this.u.uHot.value = v; }
-  /* what it is doing: standing, walking, charging, cheering. once: play it through, then stand again */
-  pose(c = 'stand', once) { this.clip = c; const q = this.type === 2, K = this.kit.men, f = this.parts[0].im; if (this.men) K.play(f.q, (q ? { stand: 'hst', walk: 'hwalk', run: 'hgal', charge: 'hgal', cheer: 'hst', no: 'hst', stamp: 'hwalk' } : { stand: 'stand', walk: 'march', run: 'run', charge: 'chg', cheer: 'cheer', no: 'cno', stamp: 'cstamp' })[c] || 'stand', once ? 1 : 0); else this.u.uFlap.value = { stand: this.rest, walk: .8, run: 1, charge: 1, cheer: .9, no: .4, stamp: .7 }[c] ?? this.rest; this.till = once ? this.kit.p.t + (this.men && !q ? { cheer: .9, no: 1.45, stamp: 1.4 }[c] || .8 : .8) : 0; this.act = true; }
-  wake(on) { this.pose(on ? 'run' : 'stand'); }
-  /* struck by surprise: it staggers and steadies itself */
-  rock(k = 1, ang = Math.random() * 6.28) { if (this.lost) return; this.wob = Math.max(this.wob, .13 * k); this.wa = ang; this.wt = 0; this.act = true; if (k > .75 && !this.busy && this.men && this.type !== 2) this.pose('no', true); }
-  shove(p, r, f) { const dx = this.pos.x - p.x, dz = this.pos.z - p.z, d = Math.hypot(dx, dz); if (d < r && d > .05) this.rock(f * .7 * (1 - d / r), Math.atan2(dx, dz)); }
-  /* face a point on the ground, or home again */
-  look(p) { return p ? Math.atan2(p.x - this.pos.x, p.z - this.pos.z) : this.home; }
-  write(dt, t) {
-    let tx = this.tx, tz = this.tz; if (this.wob > .002) { this.wt += dt; const a = this.wob * Math.sin(this.wt * 13); this.wob *= Math.exp(-dt * 5); tx += Math.cos(this.wa) * a; tz -= Math.sin(this.wa) * a; } else this.wob = 0;
-    if (this.till && this.kit.p.t > this.till) this.pose(); const F = this.F, k = this.k, g = Math.max(0, 1 - this.alt * .35); M1.makeScale(F.b * k * g, 1, F.b * k * g); M1.setPosition(this.pos.x, .012, this.pos.z); this.parts[1].im.setMatrixAt(0, M1); this.parts[1].im.instanceMatrix.needsUpdate = true;
-    M0.makeRotationFromEuler(EU.set(tx, 0, tz)); M0.setPosition(this.pos.x, this.alt, this.pos.z); const s = F.s * k * (this.men ? this.kit.men.M : 1); M1.makeRotationY(this.dir + this.turn); M1.scale(M2v.set(s, s, s)); M1.setPosition(0, (F.y || 0) * k, 0); M1.premultiply(M0);
-    if (this.men) { const f = this.parts[0].im; if (!f.on) M1.scale(M2v.set(0, 0, 0)); this.kit.men.set(f.q, M1); } else { this.parts[0].im.setMatrixAt(0, M1); this.parts[0].im.instanceMatrix.needsUpdate = true; }
-    return this.wob > 0 || this.till > 0;
-  }
-  tick(dt, t) { if (this.act || this.busy) { this.act = this.write(dt, t) || !!this.busy; } }
-  settle() { this.pos.copy(sqp(this.sq)); this.dir = this.home; this.tu = 1; this.alt = this.tx = this.tz = 0; this.k = 1; this.busy = false; if (this.clip !== 'stand' && !this.till) this.pose(); this.act = true; }
-  show(v) { for (const P of this.parts) P.im.visible = v; this.act = true; }
-  free_() { for (const P of this.parts) { P.im.parent?.remove(P.im); if (P.fig) { if (P.im.edge) { const e = P.im.edge.material, a = this.kit.p.edges, i = a.indexOf(e); if (i >= 0) a.splice(i, 1); e.dispose(); } P.im.material.dispose(); } P.im.dispose(); } this.sign.parent?.remove(this.sign); }
+const M0 = new THREE.Matrix4(), M1 = new THREE.Matrix4(), M2v = new THREE.Vector3(), EU = new THREE.Euler(); let uid = 0;
+const near = a => Math.atan2(Math.sin(a), Math.cos(a)), CL = { foot: { stand: 'stand', walk: 'march', run: 'run', charge: 'chg', cheer: 'cheer', no: 'cno', stamp: 'cstamp' }, rider: { stand: 'hst', walk: 'hwalk', run: 'hgal', charge: 'hgal', cheer: 'hst', no: 'hst', stamp: 'hwalk' } };
+/* those who have fallen: thrown, lying still, then gone into the ground */
+export class Fallen {
+  constructor(men) { this.men = men; this.L = []; }
+  add(m, vx, vy, vz) { const l = Math.hypot(vx, vz) || 1; this.L.push({ s: m.s, x: m.x, y: 0, z: m.z, vx, vy, vz, d: m.d, k: m.k, a: 0, ax: vz / l, az: -vx / l, t: 0, w: 3.2 + Math.random() * 3.5 }); this.men.play(m.s, m.s.kind === 'rider' ? 'hst' : 'cno', 1); }
+  tick(dt) { if (!this.L.length) return; this.L = this.L.filter(b => { b.t += dt; if (b.y > 0 || b.vy > 0) { b.vy -= 7.5 * dt; b.y = Math.max(0, b.y + b.vy * dt); b.x += b.vx * dt; b.z += b.vz * dt; } b.a = Math.min(1.5, b.a + dt * (3.2 + b.a * 7)); const sink = Math.max(0, b.t - b.w) * .06; if (sink > .09) { this.men.give(b.s); return false; } if (b.t < 1.2 || sink > 0) this.men.place(b.s, b.x, b.y + .022 - sink, b.z, b.d, b.k, b.a, b.ax, b.az); return true; }); }
+  clear() { for (const b of this.L) this.men.give(b.s); this.L = []; }
 }
-const M2v = new THREE.Vector3();
+/* a battalion: many people under one standard, each finding their own way to their place in it */
+export class Army {
+  constructor(kit, v, sq, solo) {
+    this.kit = kit; this.v = v; this.c = v > 0 ? 1 : -1; this.type = Math.abs(v); this.sq = sq; this.id = uid++; this.home = this.c > 0 ? Math.PI : 0; this.pos = sq >= 0 ? sqp(sq) : V3(); this.dir = this.home; this.alt = this.tx = this.tz = 0; this.k = 1; this.tu = 1; this.act = true; this.clip = 'stand'; this.till = 0; this.cap = 2.4; this.on = true; this.hot = 0; this.men = true; this.M = []; this.near = null; this.flap = { value: 0 };
+    const me = this; this.u = { uHot: { get value() { return me.hot; }, set value(x) { me.heat(x); } }, uBurn: { value: 0 }, uFlap: this.flap }; this.parts = [{ im: { get visible() { return me.on; } } }]; this.sign = new THREE.Sprite(kit.badge(true, this.type)); this.sign.center.set(.14, 0); this.sign.visible = false; kit.p.scene.add(this.sign); if (solo !== 'flag') this.muster(solo); this.write(0, 0);
+  }
+  /* call up everyone who is missing */
+  muster(solo, from) {
+    const F = (this.kit.form || (this.kit.form = FORM(this.kit.p.low)))[this.type], L = solo ? F.slice(0, 1) : F; this.L = L; const big = L.filter(q => q[0] === 'elephant' || q[0] === 'dragon'); if (big.length && !this.big) { const im = this.big = this.kit.inst(big[0][0], big.length, this.c, { own: true }); im.material.u.uFlap = this.flap; im.material.u.uHot.value = 0; this.rest = big[0][0] === 'dragon' ? .15 : 0; this.flap.value = this.rest; this.kit.p.scene.add(im); }
+    L.forEach(([kind, ox, oz, k], i) => { if (this.M.some(m => m.i === i)) return; const g = kind === 'elephant' || kind === 'dragon', s = g ? null : this.kit.men.take(kind, this.c); if (!g && !s) return; const wx = ox * this.c + (g ? 0 : (Math.random() - .5) * .030), wz = -oz * this.c + (g ? 0 : (Math.random() - .5) * .034), x = this.pos.x + wx, z = this.pos.z + wz; this.M.push({ i, s, kind, ox: wx, oz: wz, x: from ? from.x + (Math.random() - .5) * .5 : x, z: from ? from.z + (Math.random() - .5) * .4 : z, d: this.home, k, j: (Math.random() - .5) * .34, v: .82 + Math.random() * .36, h: g ? big.findIndex(q => q === F[i]) : 0, hk: 0, sc: 1, f: 0 }); }); this.act = true;
+  }
+  get turn() { return 0; }
+  heat(v) { this.hot = v; for (const m of this.M) if (m.s) this.kit.men.heat(m.s, v); if (this.big) this.big.material.u.uHot.value = v; }
+  /* what they are doing: standing, walking, charging, cheering. once: for a moment, then as before */
+  pose(c = 'stand', once) { this.clip = c; const t = this.kit.p.t; for (const m of this.M) { m.hk = 0; m.w = once ? Math.random() * .35 : Math.random() * .2; m.cl = ''; } this.flap.value = { stand: this.rest, walk: .8, run: 1, charge: 1, cheer: .9, no: .4, stamp: .7 }[c] ?? this.rest ?? 0; this.till = once ? t + 1.25 : 0; this.act = true; }
+  wake(on) { this.pose(on ? 'run' : 'stand'); }
+  /* struck by surprise: the ranks waver and close again */
+  rock(k = 1, ang = Math.random() * 6.28) { if (this.lost || this.busy) return; for (const m of this.M) if (m.s && Math.random() < .75) { const r = (.03 + Math.random() * .09) * Math.min(1.3, k), a = ang + (Math.random() - .5) * 1.6; m.x += Math.sin(a) * r; m.z += Math.cos(a) * r; } this.act = true; }
+  shove(p, r, f) { const d = Math.hypot(this.pos.x - p.x, this.pos.z - p.z); if (d < r && d > .05) this.rock(f * .8 * (1 - d / r), Math.atan2(this.pos.x - p.x, this.pos.z - p.z)); }
+  look(p) { return p ? Math.atan2(p.x - this.pos.x, p.z - this.pos.z) : this.home; }
+  any() { return this.M.length ? this.M[Math.random() * this.M.length | 0] : this.pos; }
+  /* close with the enemy: each picks somebody out and goes for them */
+  engage(v, d) { const T = v.M; if (!T.length) return; this.M.forEach((m, i) => { if (m.kind === 'dragon' || m.kind === 'ruler') return; const t = T[(i * 7 + 3) % T.length]; m.g = [t.x - d.x * (.04 + Math.random() * .12) + (Math.random() - .5) * .14, t.z - d.z * (.04 + Math.random() * .12) + (Math.random() - .5) * .14]; m.hk = 1; m.w = Math.random() * .3; m.fc = Math.atan2(d.x, d.z) + (Math.random() - .5) * 1.4; }); this.act = true; }
+  defend(d) { for (const m of this.M) { m.hk = 1; m.w = Math.random() * .3; m.fc = Math.atan2(-d.x, -d.z) + (Math.random() - .5) * 1.2; } this.act = true; }
+  free() { for (const m of this.M) { m.g = null; m.hk = 0; m.fc = undefined; m.cl = ''; } this.act = true; }
+  /* one of them falls */
+  lose(F, d, o = {}) { const L = this.M.filter(m => m.s && (o.all || m.kind !== 'ruler')); if (!L.length) return null; let m = L[0]; if (o.at) { let b = 9; for (const q of L) { const e = Math.hypot(q.x - o.at.x, q.z - o.at.z) + Math.random() * .25; if (e < b) { b = e; m = q; } } } else m = L[Math.random() * L.length | 0]; this.M.splice(this.M.indexOf(m), 1); const v = o.v || .5, a = (Math.random() - .5) * 1.3, c = Math.cos(a), s = Math.sin(a); this.kit.men.heat(m.s, 0); F.add(m, (d.x * c - d.z * s) * v, o.up || .5, (d.x * s + d.z * c) * v); this.act = true; return m; }
+  /* the rest run for it */
+  rout(d) { this.gone = true; for (const m of this.M) { const a = (Math.random() - .5) * 1.5, r = 1.1 + Math.random() * 1.1, c = Math.cos(a), s = Math.sin(a); if (m.s) { m.g = [m.x + (d.x * c - d.z * s) * r, m.z + (d.x * s + d.z * c) * r]; m.fade = .5 + Math.random() * .5; } else m.f = .001; m.hk = 0; m.fc = undefined; } this.act = true; }
+  write(dt, t) {
+    const T = this.kit.p.t, men = this.kit.men, K = this.on ? this.k : 0; let live = false; if (this.till && T > this.till) this.pose(); const near_ = this.near;
+    for (let i = this.M.length - 1; i >= 0; i--) {
+      const m = this.M[i], rd = m.kind === 'rider', C = rd ? CL.rider : CL.foot; let gx = m.g ? m.g[0] : this.pos.x + m.ox, gz = m.g ? m.g[1] : this.pos.z + m.oz; if (m.kind === 'dragon') { gx = this.pos.x; gz = this.pos.z; }
+      if (near_ && !m.g && m.s) { const ex = gx - near_.x, ez = gz - near_.z, e = Math.hypot(ex, ez), r = near_.r; if (e < r) { const q = (r - e) * .75 / (e || 1); gx += ex * q; gz += ez * q; } }
+      const dx = gx - m.x, dz = gz - m.z, D = Math.hypot(dx, dz); let sp = 0; if (m.kind === 'dragon') { m.x = gx; m.z = gz; m.d = this.dir; } else if (D > .004) { sp = Math.min(D * 6.5 * m.v, this.cap * m.v * (rd ? 1.25 : 1)); const st = Math.min(D, sp * dt); m.x += dx / D * st; m.z += dz / D * st; if (D > .02) live = true; } if (dt === 0 && !m.g && this.sq >= 0 && t === 0) { m.x = gx; m.z = gz; }
+      const fa = sp > .22 ? Math.atan2(dx, dz) : (m.fc ?? this.dir + m.j * (m.kind === 'elephant' ? .4 : 1)), q = near(fa - m.d); if (Math.abs(q) > .02) { m.d += q * Math.min(1, dt * (m.s ? 9 : 5)); live = true; }
+      if (m.s) {
+        /* a stroke, a guard, another stroke */
+        if (m.hk) { live = true; m.w -= dt; if (sp > .9) { const c = C.charge; if (m.cl !== c) { men.play(m.s, c); m.cl = c; } } else if (m.w <= 0) { m.w = .28 + Math.random() * .5; const c = rd ? 'hst' : Math.random() < .55 ? 'chg' : 'cheer'; men.play(m.s, c, 1); m.cl = ''; } }
+        else { const c = sp > 1.0 ? (this.clip === 'charge' ? C.charge : C.run) : sp > .16 ? C.walk : C[this.clip === 'run' || this.clip === 'charge' ? 'stand' : this.clip] || C.stand; if (m.w > 0 && sp < .16) { m.w -= dt; live = true; } else if (m.cl !== c) { men.play(m.s, c); m.cl = c; } }
+        if (m.fade !== undefined) { m.fade -= dt * .8; live = true; m.sc = Math.max(0, Math.min(1, m.fade * 2.5)); if (m.fade <= 0) { men.give(m.s); this.M.splice(i, 1); continue; } }
+        men.place(m.s, m.x, rd ? this.alt * (1 - .5 * m.v + .5) : 0, m.z, m.d + PI, m.k * K * m.sc);
+      } else if (this.big) { const fly = m.kind === 'dragon'; if (m.f) { m.f += dt; live = true; } const f = m.f ? Math.min(1, m.f / .7) : 0, si = m.f > 1.7 ? (m.f - 1.7) * .55 : 0, y = fly ? (.40 + this.alt) * (1 - f * f) : 0; M0.makeRotationFromEuler(EU.set(fly ? this.tx : 0, 0, (fly ? this.tz : 0))); M1.makeRotationFromEuler(EU.set(0, m.d, f * f * (fly ? .9 : 1.45) * (m.h % 2 ? 1 : -1), 'YXZ')); EU.order = 'XYZ'; M1.premultiply(M0); const s = m.k * K; M1.scale(M2v.set(s, s, s)); M1.setPosition(m.x, y - si + (f && !fly ? .06 * f : 0), m.z); this.big.setMatrixAt(m.h, M1); this.big.instanceMatrix.needsUpdate = true; }
+    }
+    if (this.gone && this.M.every(m => !m.s) && this.big && this.M.every(m => m.f > 2.4)) { this.big.visible = false; this.M = []; }
+    return live || this.till > 0;
+  }
+  tick(dt, t) { if (this.act || this.busy || this.near) { this.act = this.write(dt, t || 1); if (this.near) { this.near = null; this.act = true; } } }
+  settle() { this.pos.copy(sqp(this.sq)); this.dir = this.home; this.tu = 1; this.alt = this.tx = this.tz = 0; this.k = 1; this.busy = false; this.cap = 2.4; if (this.M.some(m => m.g || m.hk)) this.free(); if (this.clip !== 'stand' && !this.till) this.pose(); if (this.L && this.M.length < this.L.length && !this.lost) this.muster(false, V3(this.pos.x, 0, this.pos.z + this.c * .5)); this.act = true; }
+  show(v) { this.on = v; this.act = true; this.write(0, 1); }
+  free_() { for (const m of this.M) if (m.s) this.kit.men.give(m.s); this.M = []; if (this.big) { this.kit.p.scene.remove(this.big); this.big.material.dispose(); this.big.dispose(); this.big = null; } this.sign.parent?.remove(this.sign); }
+}

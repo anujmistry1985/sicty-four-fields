@@ -1,7 +1,7 @@
 {
  "name": "Sixty-Four Fields",
  "short_name": "64 Fields",
- "description": "Chess, fought in a living country.",
+ "description": "Every piece is a battalion.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
