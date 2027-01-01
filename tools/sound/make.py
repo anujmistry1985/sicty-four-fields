@@ -176,9 +176,30 @@ def outdoors():  # water nearby and a few birds, joined end to end
         for k in range(n):
             b=T(.085);ph=6.28*np.cumsum(f*(1+.16*np.sin(np.pi*b/.085*1.4+k)))/SR;w=mix(d,(0,w,1),(t0+k*.135+R.uniform(-.01,.01),np.sin(ph)*np.sin(np.pi*b/.085)**2,.075*R.uniform(.6,1)))
     n=int(.5*SR);r=np.linspace(0,1,n);w[:n]=w[:n]*r+w[-n:]*(1-r);return w[:-n]
+# ---- the grim set: iron, horn, wind and crows
+def hall(x,t=1.1,w=.5,d=1.6):  # a valley of stone
+    n=int(d*SR);ir=lp(R.normal(0,1,n),2600)*np.exp(-np.arange(n)/SR/(t/3))*np.clip(np.arange(n)/SR/.02,0,1);ir/=np.sqrt((ir**2).sum());y=fftconvolve(x,ir);o=np.zeros(len(y));o[:len(x)]=x;return o+y*w
+def bell():  # one toll, heard across a valley
+    d=3.4;f=233.;x=modes(d,f*np.array([.5,1,1.19,1.5,2.0,2.52,3.01,4.1]),[1.5,1.3,.9,.7,.6,.35,.25,.12],[.5,1,.7,.5,.75,.4,.3,.2])*np.clip(T(d)/.003,0,1)*.3+bp(nz(d),500,2600)*ex(d,.012)*.35;return hall(x,1.4,.35)
+def warhorn(f=147.,d=1.5,rise=0.):  # a great curved horn, a little rough
+    q=T(d);e=np.clip(q/.16,0,1)*np.clip((d-q)/.35,0,1);g=f*(1+rise*np.clip((q-.45)/.08,0,1))*(1-.04*np.exp(-q/.05))*(1+.003*np.sin(6.28*4.6*q));ph=6.2832*np.cumsum(g)/SR;x=sum(np.sin(ph*k+.3*k)*np.exp(-((k*f-560)/520)**2/2) for k in range(1,18));return hall((np.tanh(x*.7*(.5+.5*e))+bp(nz(d),300,1500)*.10)*e,1.3,.45)
+def caw(f=620):
+    d=.30;q=T(d);e=np.clip(q/.02,0,1)*np.exp(-np.clip(q-.14,0,9)/.05);s=2*((np.cumsum(f*(1+.10*np.sin(np.pi*q/d)-.25*q))/SR)%1)-1;s=s*(1+.8*np.sin(6.28*78*q));return (bp(s,900,1700)*1.1+bp(s,2000,3300)*.5+bp(nz(d),1200,3200)*.25)*e
+def moor():  # wind over open ground, and crows a long way off; joined end to end
+    d=14.;q=T(d);g=.55+.45*np.sin(6.2832*q*2/d+1)*np.sin(6.2832*q*3/d);w=bp(nz(d),260,900)*g*.30+bp(nz(d),700,1900)*g**2*.16
+    for f,a in((430,.30),(655,.18),(910,.10)):w+=bp(nz(d),f*.985,f*1.015)*g**2*a*2.2
+    for t0,f,n in((2.2,610,3),(6.1,560,2),(9.4,680,2),(11.2,590,1)):
+        for k in range(n):c=lp(caw(f*R.uniform(.96,1.05)),2600);w=mix(d,(0,w,1),(t0+k*.42+R.uniform(0,.05),c,.10*R.uniform(.6,1)))
+    n=int(.9*SR);r=np.linspace(0,1,n);w[:n]=w[:n]*r+w[-n:]*(1-r);return w[:-n]
+def low_strings(N,d):  # a few bowed notes
+    q=T(d);o=np.zeros(len(q))
+    for at,f,l in N:
+        k=np.clip(q-at,0,9);e=np.clip(k/.09,0,1)*np.clip((at+l-q)/.22,0,1)*(q>=at)
+        for c in(-.004,0,.0035):s=2*((np.cumsum(f*(1+c)*(1+.004*np.sin(6.28*5.3*q)))/SR)%1)-1;o+=(bp(s,300,900)+bp(s,900,2200)*.45+lp(s,300)*.4)*e*.3
+    return hall(o,1.1,.35)
 S=dict(pick=ready(),tick=soft(bp(nz(.05),1500,5200)*ex(.05,.008,.002)+modes(.05,[1900],[.012],[.8]),5200),foot=foot(),stomp=stomp(),trot=gallop(),clash=clash_(),splash=splash(),tramp=tramp(),melee=melee(),arrows=volley_(),cheer=cheer_(),trumpet=trumpet_(),fall=fallen(),gone=gone(),thud=field(soft(thud(),1700),.06),sail=field(sail(),.05),beat=field(beat(),.05),breath=field(breath(),.08),steel=field(mix(.6,(0,swish(),.8),(.05,modes(.5,[2093,3140,4200],[.16,.10,.06],[.5,.3,.2])*np.clip(T(.5)/.004,0,1),.8)),.1),tom=tom(),toms=toms(),
- check=notes((0,587,.8),(.16,466,1)),sad=notes((0,440,.8),(.22,370,.8),(.46,294,1)),win=notes((0,392,.6),(.11,494,.65),(.22,587,.7),(.33,784,1)),good=notes((0,587,.7),(.10,784,1)),outdoors=outdoors())
-lev=dict(pick=.45,tick=.22,foot=.42,stomp=.85,trot=.80,clash=.80,splash=.55,tramp=.42,melee=.62,arrows=.55,cheer=.50,trumpet=.60,fall=.65,gone=.50,thud=.65,sail=.50,beat=.65,breath=.7,steel=.55,tom=.6,toms=.65,check=.8,sad=.65,win=.8,good=.65,outdoors=.20)
+ check=warhorn(156,.75,-.06),sad=low_strings([(0,220,.5),(.42,207.65,.5),(.84,146.8,.9)],1.9),win=mix(2.9,(0,warhorn(147,1.0),.8),(.34,warhorn(220,1.5),1)),good=warhorn(147,1.1,.5),bell=bell(),outdoors=moor())
+lev=dict(pick=.45,tick=.22,foot=.42,stomp=.85,trot=.80,clash=.80,splash=.55,tramp=.42,melee=.62,arrows=.55,cheer=.50,trumpet=.60,fall=.65,gone=.50,thud=.65,sail=.50,beat=.65,breath=.7,steel=.55,tom=.6,toms=.65,check=.62,sad=.55,win=.66,good=.60,bell=.75,outdoors=.20)
 pos={};buf=[np.zeros(int(.05*SR))];mk=np.zeros(int(.10*SR));mk[:int(.004*SR)]=.95;buf.append(mk);at=.15;pk=[]
 for n,x in S.items():
     f=hp(x,350,4);e=np.sqrt(fftconvolve(f*f,np.ones(int(.05*SR))/int(.05*SR))[:len(f)].max());y=x/e*.27*lev[n];y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.27*np.tanh((np.abs(y)-.7)/.27)),y);q=np.abs(y)>.002;y=y if n=='outdoors' else y[:np.nonzero(q)[0].max()+1];y[-200:]*=np.linspace(1,0,min(200,len(y))) if n!='outdoors' else 1;f=hp(y,350,4);pk.append((n,round(len(y)/SR,2),round(float(np.abs(y).max()),2),round(20*np.log10(np.sqrt(fftconvolve(f*f,np.ones(1600)/1600).max())+1e-9),1)));pos[n]=[round(at-.05,4),round(len(y)/SR,3)];buf+= [y,np.zeros(int(.06*SR))];at+=len(y)/SR+.06
