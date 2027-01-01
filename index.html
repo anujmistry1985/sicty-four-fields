@@ -79,6 +79,10 @@ body.menu #top,body.menu #low{opacity:0;visibility:hidden}
 <section class="sheet" id="friend" hidden><header><h2>Play a friend</h2><button class="x">Close</button></header><div id="fr"></div></section>
 <section id="end" hidden><h2></h2><p></p><div class="acts"><button id="next" class="go">Face the next commander</button><button id="again">Fight again</button><button id="leave2">All commanders</button></div></section>
 <section id="promo" hidden><h2>What will they become?</h2><div></div></section>
+<script>
+/* a browser without 3D graphics stops before the game can speak for itself */
+addEventListener('error', e => { const p = document.querySelector('#load p'); if (p && /WebGL/.test(e.message || '')) p.textContent = 'This browser cannot show 3D graphics. Try Safari or Chrome.'; });
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script src="engine.js"></script><script type="module" src="app.js"></script>
 <script>
